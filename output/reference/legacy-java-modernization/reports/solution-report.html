@@ -126,11 +126,22 @@ td { padding: 0.5rem 0.7rem; border-top: 1px solid var(--border); vertical-align
 
 .empty-note { color: var(--text-muted); font-style: italic; }
 
+.q-overview { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+.q-muted { color: var(--text-muted); font-size: 0.8rem; }
+.q-findings { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.75rem; }
+.q-finding { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.9rem; }
+.q-finding p { margin: 0.3rem 0; }
+.q-finding-head { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 0.3rem; }
+.q-dl { display: grid; gap: 0.4rem; margin: 0.4rem 0 0; }
+.q-dl dt { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.q-dl dd { margin: 0; font-size: 0.85rem; }
+.q-recs { padding-left: 1.2rem; display: grid; gap: 0.6rem; }
+
 .report-footer { text-align: center; padding: 2rem; font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: 2rem; }
 
 @media print {
   .backlog-toolbar, .tabs { display: none; }
-  #panel-capabilities[hidden], #panel-backlog[hidden] { display: block !important; }
+  #panel-capabilities[hidden], #panel-backlog[hidden], #panel-quality[hidden] { display: block !important; }
   .capability-card, details { break-inside: avoid; }
   a { color: inherit; text-decoration: none; }
   body { background: #fff; color: #000; }
@@ -149,9 +160,9 @@ td { padding: 0.5rem 0.7rem; border-top: 1px solid var(--border); vertical-align
   </div>
   <dl class="meta-grid">
     <div><dt>Source</dt><dd><code>legacy-java-modernization.md</code></dd></div>
-    <div><dt>Framework</dt><dd>Stitchfy v2.2.1</dd></div>
+    <div><dt>Framework</dt><dd>Stitchfy v2.3.0</dd></div>
     <div><dt>Blueprint schema</dt><dd>v1.0</dd></div>
-    <div><dt>Generated</dt><dd>Sep 14, 2026, 10:40 PM</dd></div>
+    <div><dt>Generated</dt><dd>Nov 9, 2026, 11:32 PM</dd></div>
   </dl>
   <p class="goal-summary">The Order Portal runs on a supported, maintainable application-server platform</p>
 </header>
@@ -165,6 +176,7 @@ td { padding: 0.5rem 0.7rem; border-top: 1px solid var(--border); vertical-align
 <div class="tabs" role="tablist" aria-label="Solution report views">
   <button type="button" role="tab" id="tab-capabilities" aria-selected="true" aria-controls="panel-capabilities">Capabilities</button>
   <button type="button" role="tab" id="tab-backlog" aria-selected="false" aria-controls="panel-backlog">Implementation Backlog (70)</button>
+  <button type="button" role="tab" id="tab-quality" aria-selected="false" aria-controls="panel-quality">Architecture Quality</button>
 </div>
 
 <section id="panel-capabilities" role="tabpanel" aria-labelledby="tab-capabilities">
@@ -2030,6 +2042,86 @@ td { padding: 0.5rem 0.7rem; border-top: 1px solid var(--border); vertical-align
 </div>
 </section>
 
+<section id="panel-quality" role="tabpanel" aria-labelledby="tab-quality" hidden>
+<h2>Architecture Quality</h2>
+
+<div class="q-overview">
+  <div class="stat-tile"><span class="stat-value">86.81 / 100</span><span class="stat-label">Quality score</span></div>
+  <div class="stat-tile"><span class="stat-value">100.0%</span><span class="stat-label">Evidence coverage</span></div>
+  <div class="stat-tile"><span class="stat-value"><span class="pill pill-warning">needs-review</span></span><span class="stat-label">Quality gate</span></div>
+  <div class="stat-tile"><span class="stat-value">quality-policy.v1</span><span class="stat-label">Scoring policy</span></div>
+</div>
+<div class="card-block"><h4>What this means</h4>
+  <ul><li>The score of 86.81/100 describes the completeness and consistency of the proposed architecture specification, based on 100.0% evidence coverage.</li><li>The assessment is deterministic and uses no language model; it does not establish that the solution is secure, compliant or production-ready.</li></ul>
+  <h4>Why this gate status</h4>
+  <ul><li>2 applicable rule(s) reported warning, failure or unknown: Q-IM-001, Q-IM-003.</li></ul>
+  <p class="q-muted">The score describes the completeness and consistency of a proposed architecture specification. A <code>pass</code> gate is not an approval to deploy.</p>
+</div>
+
+<h3>Dimensions</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th scope="col">Dimension</th><th scope="col">Status</th><th scope="col">Score</th><th scope="col">Evidence coverage</th><th scope="col">Policy weight</th><th scope="col">Notes</th></tr></thead>
+  <tbody><tr><td>Requirements &amp; Traceability</td><td><span class="pill pill-positive">scored</span></td><td>100</td><td>100.0%</td><td>25%</td><td>All applicable rules were evaluated.</td></tr><tr><td>Architecture Completeness</td><td><span class="pill pill-positive">scored</span></td><td>100</td><td>100.0%</td><td>25%</td><td>All applicable rules were evaluated.</td></tr><tr><td>Security &amp; Governance</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="dash">—</span></td><td>n/a</td><td>20%</td><td>Every rule in this dimension is not applicable to this solution; the dimension is excluded from the overall score.</td></tr><tr><td>Operational Readiness</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="dash">—</span></td><td>n/a</td><td>15%</td><td>Every rule in this dimension is not applicable to this solution; the dimension is excluded from the overall score.</td></tr><tr><td>Implementation Readiness</td><td><span class="pill pill-positive">scored</span></td><td>42.86</td><td>100.0%</td><td>15%</td><td>All applicable rules were evaluated.</td></tr></tbody>
+</table></div>
+
+<h3>Critical and major findings</h3>
+<ul class="q-findings"><li class="q-finding" id="finding-QF-Q-IM-001-INT-001">
+    <div class="q-finding-head"><code>QF-Q-IM-001-INT-001</code> <span class="pill pill-negative">major</span> <span class="pill pill-negative">confirmed deficiency</span></div>
+    <strong>Integration INT-001 lacks operations and data contracts</strong>
+    <p>Integration INT-001 (The Order Portal sends order requests to the Integration Gateway.) defines no operations and no data contracts, so its contract cannot be implemented from this specification (status: needs-review, 2 open information gap(s)).</p>
+    <dl class="q-dl">
+      <div><dt>Recommended action</dt><dd>Obtain the missing operations and data contracts for INT-001 (operations, request/response payloads) from the system owner and add them to the integration requirements.</dd></div>
+      <div><dt>Resolved when</dt><dd>Integration INT-001 defines at least one operation and one data contract.</dd></div>
+      <div><dt>Supporting references</dt><dd><span class="chip-list"><a class="chip" href="#entity-INT-001" title="architecture: integration"><code>INT-001</code></a></span></dd></div>
+    </dl>
+  </li><li class="q-finding" id="finding-QF-Q-IM-001-INT-002">
+    <div class="q-finding-head"><code>QF-Q-IM-001-INT-002</code> <span class="pill pill-negative">major</span> <span class="pill pill-negative">confirmed deficiency</span></div>
+    <strong>Integration INT-002 lacks operations and data contracts</strong>
+    <p>Integration INT-002 (The Order Portal reads and writes order records in the Order Database.) defines no operations and no data contracts, so its contract cannot be implemented from this specification (status: needs-review, 2 open information gap(s)).</p>
+    <dl class="q-dl">
+      <div><dt>Recommended action</dt><dd>Obtain the missing operations and data contracts for INT-002 (operations, request/response payloads) from the system owner and add them to the integration requirements.</dd></div>
+      <div><dt>Resolved when</dt><dd>Integration INT-002 defines at least one operation and one data contract.</dd></div>
+      <div><dt>Supporting references</dt><dd><span class="chip-list"><a class="chip" href="#entity-INT-002" title="architecture: integration"><code>INT-002</code></a></span></dd></div>
+    </dl>
+  </li></ul>
+<details class="appendix"><summary>Minor and informational findings (1)</summary><ul class="q-findings"><li class="q-finding" id="finding-QF-Q-IM-003-GENERIC-JAVA-REPLATFORM-CANDIDATE-001">
+    <div class="q-finding-head"><code>QF-Q-IM-003-GENERIC-JAVA-REPLATFORM-CANDIDATE-001</code> <span class="pill pill-warning">minor</span> <span class="pill pill-warning">needs human review</span> <span class="pill pill-info">human review required</span></div>
+    <strong>Exporter generic-java-replatform is needs-review for CANDIDATE-001</strong>
+    <p>Exporter generic-java-replatform reports readiness &quot;needs-review&quot; for modernization-candidate CANDIDATE-001: Target runtime &quot;Apache Tomcat&quot; is explicit, but no target version is specified — version-dependent transformations will remain unresolved. | Dependency &quot;com.example:internal-fixture-lib&quot; has a locally-unresolvable version — preserved as unresolved, not exported as a concrete proposal.</p>
+    <dl class="q-dl">
+      <div><dt>Recommended action</dt><dd>Address the readiness reasons for CANDIDATE-001 (missing contracts, open gaps, unresolved conflicts) and regenerate the export; review the proposed files before use.</dd></div>
+      <div><dt>Resolved when</dt><dd>Exporter generic-java-replatform reports readiness &quot;ready&quot; for CANDIDATE-001, or a human has reviewed and accepted the remaining reasons.</dd></div>
+      <div><dt>Supporting references</dt><dd><span class="chip-list"><span class="chip chip-static" title="generic-java-replatform-CANDIDATE-001"><code>generic-java-replatform-CANDIDATE-001</code></span></span></dd></div>
+    </dl>
+  </li></ul></details>
+
+<h3>Prioritized recommendations</h3>
+<ol class="q-recs"><li><code>QR-Q-IM-001-INT-001</code> <span class="pill pill-negative">major</span> <strong>Specify the contract of integration INT-001</strong>
+    <div>Obtain the missing operations and data contracts for INT-001 (operations, request/response payloads) from the system owner and add them to the integration requirements.</div>
+    <div class="q-muted">Why: An integration without operations or data contracts gives a developer nothing to implement. · Verify: Integration INT-001 defines at least one operation and one data contract.</div></li><li><code>QR-Q-IM-001-INT-002</code> <span class="pill pill-negative">major</span> <strong>Specify the contract of integration INT-002</strong>
+    <div>Obtain the missing operations and data contracts for INT-002 (operations, request/response payloads) from the system owner and add them to the integration requirements.</div>
+    <div class="q-muted">Why: An integration without operations or data contracts gives a developer nothing to implement. · Verify: Integration INT-002 defines at least one operation and one data contract.</div></li></ol>
+<details class="appendix"><summary>All recommendations (3)</summary><ol class="q-recs"><li><code>QR-Q-IM-001-INT-001</code> <span class="pill pill-negative">major</span> <strong>Specify the contract of integration INT-001</strong>
+    <div>Obtain the missing operations and data contracts for INT-001 (operations, request/response payloads) from the system owner and add them to the integration requirements.</div>
+    <div class="q-muted">Why: An integration without operations or data contracts gives a developer nothing to implement. · Verify: Integration INT-001 defines at least one operation and one data contract.</div></li><li><code>QR-Q-IM-001-INT-002</code> <span class="pill pill-negative">major</span> <strong>Specify the contract of integration INT-002</strong>
+    <div>Obtain the missing operations and data contracts for INT-002 (operations, request/response payloads) from the system owner and add them to the integration requirements.</div>
+    <div class="q-muted">Why: An integration without operations or data contracts gives a developer nothing to implement. · Verify: Integration INT-002 defines at least one operation and one data contract.</div></li><li><code>QR-Q-IM-003-GENERIC-JAVA-REPLATFORM-CANDIDATE-001</code> <span class="pill pill-warning">minor</span> <strong>Resolve the readiness issues of exporter generic-java-replatform</strong>
+    <div>Address the readiness reasons for CANDIDATE-001 (missing contracts, open gaps, unresolved conflicts) and regenerate the export; review the proposed files before use.</div>
+    <div class="q-muted">Why: Exporter output is a proposal; a blocked or review-required readiness means it cannot be used as an implementation starting point yet. · Verify: Exporter generic-java-replatform reports readiness &quot;ready&quot; for CANDIDATE-001, or a human has reviewed and accepted the remaining reasons. · Human review required</div></li></ol></details>
+
+<h3>Rules that could not be evaluated (insufficient evidence)</h3>
+<p class="empty-note">None.</p>
+<h3>Assessed rules</h3>
+<div class="table-wrap"><table>
+    <thead><tr><th scope="col">Rule</th><th scope="col">Status</th><th scope="col">Severity</th><th scope="col">Weight</th><th scope="col">Rationale</th></tr></thead>
+    <tbody><tr><td><code>Q-TR-003</code> Reference integrity</td><td><span class="pill pill-positive">pass</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>65 reference(s) inspected: 21 resolved, 0 dangling, 44 unverifiable (entity kinds the blueprint does not carry).</td></tr><tr><td><code>Q-AC-001</code> Selected capability execution</td><td><span class="pill pill-positive">pass</span></td><td><span class="pill pill-negative">critical</span></td><td>3</td><td>All 5 capability(ies) selected by the solution plan executed successfully.</td></tr><tr><td><code>Q-AC-002</code> Capability output consistency</td><td><span class="pill pill-positive">pass</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>8 execution/section check(s) are mutually consistent.</td></tr><tr><td><code>Q-AC-003</code> Blocking information gaps</td><td><span class="pill pill-positive">pass</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>5 information gap(s) recorded; none is blocking.</td></tr><tr><td><code>Q-IM-001</code> Integration contract readiness</td><td><span class="pill pill-negative">fail</span></td><td><span class="pill pill-negative">major</span></td><td>3</td><td>2 integration(s) checked; 2 cannot be implemented as specified, 0 have open points.</td></tr><tr><td><code>Q-IM-002</code> Modernization planning</td><td><span class="pill pill-positive">pass</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>1 modernization system(s) checked; 0 not ready for planning.</td></tr><tr><td><code>Q-IM-003</code> Exporter readiness</td><td><span class="pill pill-warning">warning</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>1 exporter bundle(s) assessed: 0 ready, 1 needs-review, 0 blocked.</td></tr></tbody></table></div>
+<details class="appendix"><summary>Rules that do not apply to this solution (10)</summary><div class="table-wrap"><table>
+    <thead><tr><th scope="col">Rule</th><th scope="col">Status</th><th scope="col">Severity</th><th scope="col">Weight</th><th scope="col">Rationale</th></tr></thead>
+    <tbody><tr><td><code>Q-TR-001</code> Required requirement traceability</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="pill pill-negative">major</span></td><td>3</td><td>The blueprint has no explicit must-have requirements.</td></tr><tr><td><code>Q-TR-002</code> Acceptance criteria coverage</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="pill pill-warning">minor</span></td><td>1</td><td>The blueprint has no explicit must-have requirements.</td></tr><tr><td><code>Q-AC-004</code> Explicit requirement coverage</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="pill pill-warning">minor</span></td><td>1</td><td>No explicit integration, automation or ai requirement exists.</td></tr><tr><td><code>Q-SG-001</code> Security requirement coverage</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>No explicit requirement is classified as security.</td></tr><tr><td><code>Q-SG-002</code> Sensitive-data protection</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="pill pill-negative">major</span></td><td>3</td><td>The blueprint carries no explicit sensitive-data evidence (confidential/restricted contracts or sensitive-data flags).</td></tr><tr><td><code>Q-SG-003</code> AI tool authorization</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="pill pill-negative">major</span></td><td>3</td><td>The blueprint defines no AI agent tools.</td></tr><tr><td><code>Q-SG-004</code> Human approval coverage</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>No human approval requirement is declared by the workflow plan or AI agents.</td></tr><tr><td><code>Q-OP-001</code> Observability coverage</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>The observability plan records no explicit operational requirement.</td></tr><tr><td><code>Q-OP-002</code> Deployment coverage</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>Deployment architecture was not required by this solution.</td></tr><tr><td><code>Q-OP-003</code> Reliability coverage</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="pill pill-warning">minor</span></td><td>2</td><td>No reliability need is declared by integrations or resilience requirements.</td></tr></tbody></table></div></details>
+
+<details class="appendix"><summary>Limitations</summary><ul><li>The score describes the completeness and consistency of a proposed architecture specification. It is not a measurement of any implemented or deployed system.</li><li>A high score does not imply that the solution is secure, compliant with any regulation or standard, or production-ready.</li><li>The absence of findings does not prove architectural quality: rules only evaluate conditions that the blueprint&#39;s structured data can demonstrate.</li><li>Rules that depend on keyword-classified requirement types report potential issues for human review, never confirmed deficiencies.</li><li>Dimension weights and thresholds are an initial project policy, not an industry-certified standard.</li><li>Evidence the blueprint does not carry (for example goals, desired outcomes and data entities) cannot be resolved by the evaluator and is reported as unverifiable rather than as an error.</li><li>Findings and recommendations are decision-support information for human reviewers; they are never an approval to deploy.</li></ul></details>
+</section>
+
 
 <section class="appendix" aria-labelledby="artifacts-heading">
   <h2 id="artifacts-heading">Generated Artifacts</h2>
@@ -2059,7 +2151,7 @@ td { padding: 0.5rem 0.7rem; border-top: 1px solid var(--border); vertical-align
 </details>
 </main>
 <footer class="report-footer">
-  <p>Generated by Stitchfy v2.2.1 — this report is a presentation of <code>blueprints/solution-blueprint.v1.json</code>, not a separate source of truth.</p>
+  <p>Generated by Stitchfy v2.3.0 — this report is a presentation of <code>blueprints/solution-blueprint.v1.json</code>, not a separate source of truth.</p>
 </footer>
 <script>
 (function () {

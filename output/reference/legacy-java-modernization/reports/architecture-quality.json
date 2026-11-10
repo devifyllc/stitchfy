@@ -1,0 +1,553 @@
+{
+  "assessmentVersion": "1.0",
+  "policyVersion": "quality-policy.v1",
+  "overallScore": 86.81,
+  "evidenceCoverage": 1,
+  "gateStatus": "needs-review",
+  "gateReasons": [
+    "2 applicable rule(s) reported warning, failure or unknown: Q-IM-001, Q-IM-003."
+  ],
+  "dimensions": [
+    {
+      "dimension": "requirements-traceability",
+      "name": "Requirements & Traceability",
+      "policyWeight": 0.25,
+      "status": "scored",
+      "score": 100,
+      "evidenceCoverage": 1,
+      "ruleCounts": {
+        "pass": 1,
+        "warning": 0,
+        "fail": 0,
+        "unknown": 0,
+        "notApplicable": 2
+      },
+      "ruleIds": [
+        "Q-TR-001",
+        "Q-TR-002",
+        "Q-TR-003"
+      ],
+      "explanation": "All applicable rules were evaluated."
+    },
+    {
+      "dimension": "architecture-completeness",
+      "name": "Architecture Completeness",
+      "policyWeight": 0.25,
+      "status": "scored",
+      "score": 100,
+      "evidenceCoverage": 1,
+      "ruleCounts": {
+        "pass": 3,
+        "warning": 0,
+        "fail": 0,
+        "unknown": 0,
+        "notApplicable": 1
+      },
+      "ruleIds": [
+        "Q-AC-001",
+        "Q-AC-002",
+        "Q-AC-003",
+        "Q-AC-004"
+      ],
+      "explanation": "All applicable rules were evaluated."
+    },
+    {
+      "dimension": "security-governance",
+      "name": "Security & Governance",
+      "policyWeight": 0.2,
+      "status": "not-applicable",
+      "score": null,
+      "evidenceCoverage": null,
+      "ruleCounts": {
+        "pass": 0,
+        "warning": 0,
+        "fail": 0,
+        "unknown": 0,
+        "notApplicable": 4
+      },
+      "ruleIds": [
+        "Q-SG-001",
+        "Q-SG-002",
+        "Q-SG-003",
+        "Q-SG-004"
+      ],
+      "explanation": "Every rule in this dimension is not applicable to this solution; the dimension is excluded from the overall score."
+    },
+    {
+      "dimension": "operational-readiness",
+      "name": "Operational Readiness",
+      "policyWeight": 0.15,
+      "status": "not-applicable",
+      "score": null,
+      "evidenceCoverage": null,
+      "ruleCounts": {
+        "pass": 0,
+        "warning": 0,
+        "fail": 0,
+        "unknown": 0,
+        "notApplicable": 3
+      },
+      "ruleIds": [
+        "Q-OP-001",
+        "Q-OP-002",
+        "Q-OP-003"
+      ],
+      "explanation": "Every rule in this dimension is not applicable to this solution; the dimension is excluded from the overall score."
+    },
+    {
+      "dimension": "implementation-readiness",
+      "name": "Implementation Readiness",
+      "policyWeight": 0.15,
+      "status": "scored",
+      "score": 42.86,
+      "evidenceCoverage": 1,
+      "ruleCounts": {
+        "pass": 1,
+        "warning": 1,
+        "fail": 1,
+        "unknown": 0,
+        "notApplicable": 0
+      },
+      "ruleIds": [
+        "Q-IM-001",
+        "Q-IM-002",
+        "Q-IM-003"
+      ],
+      "explanation": "All applicable rules were evaluated."
+    }
+  ],
+  "ruleResults": [
+    {
+      "ruleId": "Q-TR-001",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Required requirement traceability",
+      "status": "not-applicable",
+      "dimension": "requirements-traceability",
+      "severity": "major",
+      "weight": 3,
+      "rationale": "The blueprint has no explicit must-have requirements.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-TR-002",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Acceptance criteria coverage",
+      "status": "not-applicable",
+      "dimension": "requirements-traceability",
+      "severity": "minor",
+      "weight": 1,
+      "rationale": "The blueprint has no explicit must-have requirements.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-TR-003",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Reference integrity",
+      "status": "pass",
+      "dimension": "requirements-traceability",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "65 reference(s) inspected: 21 resolved, 0 dangling, 44 unverifiable (entity kinds the blueprint does not carry).",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-AC-001",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Selected capability execution",
+      "status": "pass",
+      "dimension": "architecture-completeness",
+      "severity": "critical",
+      "weight": 3,
+      "rationale": "All 5 capability(ies) selected by the solution plan executed successfully.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [
+        {
+          "kind": "capability",
+          "id": "integrations"
+        },
+        {
+          "kind": "capability",
+          "id": "modernization"
+        },
+        {
+          "kind": "capability",
+          "id": "observability"
+        },
+        {
+          "kind": "capability",
+          "id": "security-governance"
+        },
+        {
+          "kind": "capability",
+          "id": "website"
+        }
+      ],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-AC-002",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Capability output consistency",
+      "status": "pass",
+      "dimension": "architecture-completeness",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "8 execution/section check(s) are mutually consistent.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-AC-003",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Blocking information gaps",
+      "status": "pass",
+      "dimension": "architecture-completeness",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "5 information gap(s) recorded; none is blocking.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-AC-004",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Explicit requirement coverage",
+      "status": "not-applicable",
+      "dimension": "architecture-completeness",
+      "severity": "minor",
+      "weight": 1,
+      "rationale": "No explicit integration, automation or ai requirement exists.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-SG-001",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Security requirement coverage",
+      "status": "not-applicable",
+      "dimension": "security-governance",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "No explicit requirement is classified as security.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-SG-002",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Sensitive-data protection",
+      "status": "not-applicable",
+      "dimension": "security-governance",
+      "severity": "major",
+      "weight": 3,
+      "rationale": "The blueprint carries no explicit sensitive-data evidence (confidential/restricted contracts or sensitive-data flags).",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-SG-003",
+      "ruleVersion": "1.0.0",
+      "ruleName": "AI tool authorization",
+      "status": "not-applicable",
+      "dimension": "security-governance",
+      "severity": "major",
+      "weight": 3,
+      "rationale": "The blueprint defines no AI agent tools.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-SG-004",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Human approval coverage",
+      "status": "not-applicable",
+      "dimension": "security-governance",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "No human approval requirement is declared by the workflow plan or AI agents.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-OP-001",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Observability coverage",
+      "status": "not-applicable",
+      "dimension": "operational-readiness",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "The observability plan records no explicit operational requirement.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-OP-002",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Deployment coverage",
+      "status": "not-applicable",
+      "dimension": "operational-readiness",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "Deployment architecture was not required by this solution.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-OP-003",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Reliability coverage",
+      "status": "not-applicable",
+      "dimension": "operational-readiness",
+      "severity": "minor",
+      "weight": 2,
+      "rationale": "No reliability need is declared by integrations or resilience requirements.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-IM-001",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Integration contract readiness",
+      "status": "fail",
+      "dimension": "implementation-readiness",
+      "severity": "major",
+      "weight": 3,
+      "rationale": "2 integration(s) checked; 2 cannot be implemented as specified, 0 have open points.",
+      "evidenceRefs": [],
+      "architectureRefs": [
+        {
+          "entityType": "integration",
+          "entityId": "INT-001"
+        },
+        {
+          "entityType": "integration",
+          "entityId": "INT-002"
+        }
+      ],
+      "qualityRefs": [],
+      "findingIds": [
+        "QF-Q-IM-001-INT-001",
+        "QF-Q-IM-001-INT-002"
+      ]
+    },
+    {
+      "ruleId": "Q-IM-002",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Modernization planning",
+      "status": "pass",
+      "dimension": "implementation-readiness",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "1 modernization system(s) checked; 0 not ready for planning.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-IM-003",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Exporter readiness",
+      "status": "warning",
+      "dimension": "implementation-readiness",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "1 exporter bundle(s) assessed: 0 ready, 1 needs-review, 0 blocked.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [
+        {
+          "kind": "integration-export",
+          "id": "generic-java-replatform-CANDIDATE-001"
+        }
+      ],
+      "findingIds": [
+        "QF-Q-IM-003-GENERIC-JAVA-REPLATFORM-CANDIDATE-001"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "QF-Q-IM-001-INT-001",
+      "ruleId": "Q-IM-001",
+      "title": "Integration INT-001 lacks operations and data contracts",
+      "description": "Integration INT-001 (The Order Portal sends order requests to the Integration Gateway.) defines no operations and no data contracts, so its contract cannot be implemented from this specification (status: needs-review, 2 open information gap(s)).",
+      "severity": "major",
+      "classification": "confirmed-deficiency",
+      "evidenceRefs": [],
+      "architectureRefs": [
+        {
+          "entityType": "integration",
+          "entityId": "INT-001"
+        }
+      ],
+      "qualityRefs": [],
+      "recommendation": "Obtain the missing operations and data contracts for INT-001 (operations, request/response payloads) from the system owner and add them to the integration requirements.",
+      "verification": "Integration INT-001 defines at least one operation and one data contract.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QF-Q-IM-001-INT-002",
+      "ruleId": "Q-IM-001",
+      "title": "Integration INT-002 lacks operations and data contracts",
+      "description": "Integration INT-002 (The Order Portal reads and writes order records in the Order Database.) defines no operations and no data contracts, so its contract cannot be implemented from this specification (status: needs-review, 2 open information gap(s)).",
+      "severity": "major",
+      "classification": "confirmed-deficiency",
+      "evidenceRefs": [],
+      "architectureRefs": [
+        {
+          "entityType": "integration",
+          "entityId": "INT-002"
+        }
+      ],
+      "qualityRefs": [],
+      "recommendation": "Obtain the missing operations and data contracts for INT-002 (operations, request/response payloads) from the system owner and add them to the integration requirements.",
+      "verification": "Integration INT-002 defines at least one operation and one data contract.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QF-Q-IM-003-GENERIC-JAVA-REPLATFORM-CANDIDATE-001",
+      "ruleId": "Q-IM-003",
+      "title": "Exporter generic-java-replatform is needs-review for CANDIDATE-001",
+      "description": "Exporter generic-java-replatform reports readiness \"needs-review\" for modernization-candidate CANDIDATE-001: Target runtime \"Apache Tomcat\" is explicit, but no target version is specified — version-dependent transformations will remain unresolved. | Dependency \"com.example:internal-fixture-lib\" has a locally-unresolvable version — preserved as unresolved, not exported as a concrete proposal.",
+      "severity": "minor",
+      "classification": "needs-human-review",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [
+        {
+          "kind": "integration-export",
+          "id": "generic-java-replatform-CANDIDATE-001"
+        }
+      ],
+      "recommendation": "Address the readiness reasons for CANDIDATE-001 (missing contracts, open gaps, unresolved conflicts) and regenerate the export; review the proposed files before use.",
+      "verification": "Exporter generic-java-replatform reports readiness \"ready\" for CANDIDATE-001, or a human has reviewed and accepted the remaining reasons.",
+      "requiresHumanReview": true
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "QR-Q-IM-001-INT-001",
+      "findingId": "QF-Q-IM-001-INT-001",
+      "ruleId": "Q-IM-001",
+      "title": "Specify the contract of integration INT-001",
+      "issue": "Integration INT-001 lacks operations and data contracts",
+      "action": "Obtain the missing operations and data contracts for INT-001 (operations, request/response payloads) from the system owner and add them to the integration requirements.",
+      "justification": "An integration without operations or data contracts gives a developer nothing to implement.",
+      "severity": "major",
+      "evidenceRefs": [],
+      "architectureRefs": [
+        {
+          "entityType": "integration",
+          "entityId": "INT-001"
+        }
+      ],
+      "qualityRefs": [],
+      "verification": "Integration INT-001 defines at least one operation and one data contract.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QR-Q-IM-001-INT-002",
+      "findingId": "QF-Q-IM-001-INT-002",
+      "ruleId": "Q-IM-001",
+      "title": "Specify the contract of integration INT-002",
+      "issue": "Integration INT-002 lacks operations and data contracts",
+      "action": "Obtain the missing operations and data contracts for INT-002 (operations, request/response payloads) from the system owner and add them to the integration requirements.",
+      "justification": "An integration without operations or data contracts gives a developer nothing to implement.",
+      "severity": "major",
+      "evidenceRefs": [],
+      "architectureRefs": [
+        {
+          "entityType": "integration",
+          "entityId": "INT-002"
+        }
+      ],
+      "qualityRefs": [],
+      "verification": "Integration INT-002 defines at least one operation and one data contract.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QR-Q-IM-003-GENERIC-JAVA-REPLATFORM-CANDIDATE-001",
+      "findingId": "QF-Q-IM-003-GENERIC-JAVA-REPLATFORM-CANDIDATE-001",
+      "ruleId": "Q-IM-003",
+      "title": "Resolve the readiness issues of exporter generic-java-replatform",
+      "issue": "Exporter generic-java-replatform is needs-review for CANDIDATE-001",
+      "action": "Address the readiness reasons for CANDIDATE-001 (missing contracts, open gaps, unresolved conflicts) and regenerate the export; review the proposed files before use.",
+      "justification": "Exporter output is a proposal; a blocked or review-required readiness means it cannot be used as an implementation starting point yet.",
+      "severity": "minor",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [
+        {
+          "kind": "integration-export",
+          "id": "generic-java-replatform-CANDIDATE-001"
+        }
+      ],
+      "verification": "Exporter generic-java-replatform reports readiness \"ready\" for CANDIDATE-001, or a human has reviewed and accepted the remaining reasons.",
+      "requiresHumanReview": true
+    }
+  ],
+  "summary": {
+    "totalRules": 17,
+    "ruleCounts": {
+      "pass": 5,
+      "warning": 1,
+      "fail": 1,
+      "unknown": 0,
+      "notApplicable": 10
+    },
+    "findingCountsBySeverity": {
+      "informational": 0,
+      "minor": 1,
+      "major": 2,
+      "critical": 0
+    },
+    "topPriorityRecommendationIds": [
+      "QR-Q-IM-001-INT-001",
+      "QR-Q-IM-001-INT-002"
+    ],
+    "statements": [
+      "The score of 86.81/100 describes the completeness and consistency of the proposed architecture specification, based on 100.0% evidence coverage.",
+      "The assessment is deterministic and uses no language model; it does not establish that the solution is secure, compliant or production-ready."
+    ]
+  },
+  "limitations": [
+    "The score describes the completeness and consistency of a proposed architecture specification. It is not a measurement of any implemented or deployed system.",
+    "A high score does not imply that the solution is secure, compliant with any regulation or standard, or production-ready.",
+    "The absence of findings does not prove architectural quality: rules only evaluate conditions that the blueprint's structured data can demonstrate.",
+    "Rules that depend on keyword-classified requirement types report potential issues for human review, never confirmed deficiencies.",
+    "Dimension weights and thresholds are an initial project policy, not an industry-certified standard.",
+    "Evidence the blueprint does not carry (for example goals, desired outcomes and data entities) cannot be resolved by the evaluator and is reported as unverifiable rather than as an error.",
+    "Findings and recommendations are decision-support information for human reviewers; they are never an approval to deploy."
+  ]
+}

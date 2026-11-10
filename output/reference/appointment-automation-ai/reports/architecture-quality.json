@@ -1,0 +1,788 @@
+{
+  "assessmentVersion": "1.0",
+  "policyVersion": "quality-policy.v1",
+  "overallScore": 61.67,
+  "evidenceCoverage": 1,
+  "gateStatus": "needs-review",
+  "gateReasons": [
+    "Overall score 61.67 is below the pass threshold of 85.",
+    "4 applicable rule(s) reported warning, failure or unknown: Q-IM-001, Q-OP-002, Q-TR-001, Q-TR-002."
+  ],
+  "dimensions": [
+    {
+      "dimension": "requirements-traceability",
+      "name": "Requirements & Traceability",
+      "policyWeight": 0.25,
+      "status": "scored",
+      "score": 66.67,
+      "evidenceCoverage": 1,
+      "ruleCounts": {
+        "pass": 1,
+        "warning": 2,
+        "fail": 0,
+        "unknown": 0,
+        "notApplicable": 0
+      },
+      "ruleIds": [
+        "Q-TR-001",
+        "Q-TR-002",
+        "Q-TR-003"
+      ],
+      "explanation": "All applicable rules were evaluated."
+    },
+    {
+      "dimension": "architecture-completeness",
+      "name": "Architecture Completeness",
+      "policyWeight": 0.25,
+      "status": "scored",
+      "score": 100,
+      "evidenceCoverage": 1,
+      "ruleCounts": {
+        "pass": 4,
+        "warning": 0,
+        "fail": 0,
+        "unknown": 0,
+        "notApplicable": 0
+      },
+      "ruleIds": [
+        "Q-AC-001",
+        "Q-AC-002",
+        "Q-AC-003",
+        "Q-AC-004"
+      ],
+      "explanation": "All applicable rules were evaluated."
+    },
+    {
+      "dimension": "security-governance",
+      "name": "Security & Governance",
+      "policyWeight": 0.2,
+      "status": "scored",
+      "score": 100,
+      "evidenceCoverage": 1,
+      "ruleCounts": {
+        "pass": 3,
+        "warning": 0,
+        "fail": 0,
+        "unknown": 0,
+        "notApplicable": 1
+      },
+      "ruleIds": [
+        "Q-SG-001",
+        "Q-SG-002",
+        "Q-SG-003",
+        "Q-SG-004"
+      ],
+      "explanation": "All applicable rules were evaluated."
+    },
+    {
+      "dimension": "operational-readiness",
+      "name": "Operational Readiness",
+      "policyWeight": 0.15,
+      "status": "scored",
+      "score": 0,
+      "evidenceCoverage": 1,
+      "ruleCounts": {
+        "pass": 0,
+        "warning": 0,
+        "fail": 1,
+        "unknown": 0,
+        "notApplicable": 2
+      },
+      "ruleIds": [
+        "Q-OP-001",
+        "Q-OP-002",
+        "Q-OP-003"
+      ],
+      "explanation": "All applicable rules were evaluated."
+    },
+    {
+      "dimension": "implementation-readiness",
+      "name": "Implementation Readiness",
+      "policyWeight": 0.15,
+      "status": "scored",
+      "score": 0,
+      "evidenceCoverage": 1,
+      "ruleCounts": {
+        "pass": 0,
+        "warning": 0,
+        "fail": 1,
+        "unknown": 0,
+        "notApplicable": 2
+      },
+      "ruleIds": [
+        "Q-IM-001",
+        "Q-IM-002",
+        "Q-IM-003"
+      ],
+      "explanation": "All applicable rules were evaluated."
+    }
+  ],
+  "ruleResults": [
+    {
+      "ruleId": "Q-TR-001",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Required requirement traceability",
+      "status": "warning",
+      "dimension": "requirements-traceability",
+      "severity": "major",
+      "weight": 3,
+      "rationale": "4 must-have requirement(s): 2 traced to architecture entities, 2 only in capability plans, 0 without any link. Needs attention: REQ-002, REQ-004.",
+      "evidenceRefs": [
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-001"
+        },
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-002"
+        },
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-003"
+        },
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-004"
+        }
+      ],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": [
+        "QF-Q-TR-001-REQ-002",
+        "QF-Q-TR-001-REQ-004"
+      ]
+    },
+    {
+      "ruleId": "Q-TR-002",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Acceptance criteria coverage",
+      "status": "warning",
+      "dimension": "requirements-traceability",
+      "severity": "minor",
+      "weight": 1,
+      "rationale": "4 of 4 must-have requirement(s) have no acceptance criteria (REQ-001, REQ-002, REQ-003, REQ-004). Note: the v2.2 requirement extractor does not populate acceptanceCriteria from Markdown input.",
+      "evidenceRefs": [
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-001"
+        },
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-002"
+        },
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-003"
+        },
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-004"
+        }
+      ],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": [
+        "QF-Q-TR-002-REQ-001",
+        "QF-Q-TR-002-REQ-002",
+        "QF-Q-TR-002-REQ-003",
+        "QF-Q-TR-002-REQ-004"
+      ]
+    },
+    {
+      "ruleId": "Q-TR-003",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Reference integrity",
+      "status": "pass",
+      "dimension": "requirements-traceability",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "231 reference(s) inspected: 132 resolved, 0 dangling, 99 unverifiable (entity kinds the blueprint does not carry).",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-AC-001",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Selected capability execution",
+      "status": "pass",
+      "dimension": "architecture-completeness",
+      "severity": "critical",
+      "weight": 3,
+      "rationale": "All 7 capability(ies) selected by the solution plan executed successfully.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [
+        {
+          "kind": "capability",
+          "id": "ai-agents"
+        },
+        {
+          "kind": "capability",
+          "id": "cloud"
+        },
+        {
+          "kind": "capability",
+          "id": "integrations"
+        },
+        {
+          "kind": "capability",
+          "id": "observability"
+        },
+        {
+          "kind": "capability",
+          "id": "security-governance"
+        },
+        {
+          "kind": "capability",
+          "id": "website"
+        },
+        {
+          "kind": "capability",
+          "id": "workflow-automation"
+        }
+      ],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-AC-002",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Capability output consistency",
+      "status": "pass",
+      "dimension": "architecture-completeness",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "8 execution/section check(s) are mutually consistent.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-AC-003",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Blocking information gaps",
+      "status": "pass",
+      "dimension": "architecture-completeness",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "1 information gap(s) recorded; none is blocking.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-AC-004",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Explicit requirement coverage",
+      "status": "pass",
+      "dimension": "architecture-completeness",
+      "severity": "minor",
+      "weight": 1,
+      "rationale": "All 2 explicit integration/automation/ai requirement(s) have a matching architecture section.",
+      "evidenceRefs": [
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-003"
+        },
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-004"
+        }
+      ],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-SG-001",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Security requirement coverage",
+      "status": "not-applicable",
+      "dimension": "security-governance",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "No explicit requirement is classified as security.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-SG-002",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Sensitive-data protection",
+      "status": "pass",
+      "dimension": "security-governance",
+      "severity": "major",
+      "weight": 3,
+      "rationale": "2 sensitive-data subject(s): 2 with a documented protection specification, 0 without; 0 specified without stating controls.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-SG-003",
+      "ruleVersion": "1.0.0",
+      "ruleName": "AI tool authorization",
+      "status": "pass",
+      "dimension": "security-governance",
+      "severity": "major",
+      "weight": 3,
+      "rationale": "1 AI tool(s) inspected; 0 without a documented authorization boundary (0 with write/notify side effects).",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-SG-004",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Human approval coverage",
+      "status": "pass",
+      "dimension": "security-governance",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "2 required human approval(s) checked; 0 not represented in the architecture, 0 governance detail(s) missing.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-OP-001",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Observability coverage",
+      "status": "not-applicable",
+      "dimension": "operational-readiness",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "The observability plan records no explicit operational requirement.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-OP-002",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Deployment coverage",
+      "status": "fail",
+      "dimension": "operational-readiness",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "Deployment architecture has 0 deployment units (status: needs-review).",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": [
+        "QF-Q-OP-002-NO-UNITS"
+      ]
+    },
+    {
+      "ruleId": "Q-OP-003",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Reliability coverage",
+      "status": "not-applicable",
+      "dimension": "operational-readiness",
+      "severity": "minor",
+      "weight": 2,
+      "rationale": "No reliability need is declared by integrations or resilience requirements.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-IM-001",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Integration contract readiness",
+      "status": "fail",
+      "dimension": "implementation-readiness",
+      "severity": "major",
+      "weight": 3,
+      "rationale": "1 integration(s) checked; 1 cannot be implemented as specified, 0 have open points.",
+      "evidenceRefs": [],
+      "architectureRefs": [
+        {
+          "entityType": "integration",
+          "entityId": "INT-001"
+        }
+      ],
+      "qualityRefs": [],
+      "findingIds": [
+        "QF-Q-IM-001-INT-001"
+      ]
+    },
+    {
+      "ruleId": "Q-IM-002",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Modernization planning",
+      "status": "not-applicable",
+      "dimension": "implementation-readiness",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "The solution has no modernization requirement.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    },
+    {
+      "ruleId": "Q-IM-003",
+      "ruleVersion": "1.0.0",
+      "ruleName": "Exporter readiness",
+      "status": "not-applicable",
+      "dimension": "implementation-readiness",
+      "severity": "major",
+      "weight": 2,
+      "rationale": "No implementation exporter produced a bundle.",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "findingIds": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "QF-Q-IM-001-INT-001",
+      "ruleId": "Q-IM-001",
+      "title": "Integration INT-001 lacks data contracts",
+      "description": "Integration INT-001 (The booking system checks and reserves availability in Google Calendar.) defines no data contracts, so its contract cannot be implemented from this specification (status: needs-review, 2 open information gap(s)).",
+      "severity": "major",
+      "classification": "confirmed-deficiency",
+      "evidenceRefs": [],
+      "architectureRefs": [
+        {
+          "entityType": "integration",
+          "entityId": "INT-001"
+        }
+      ],
+      "qualityRefs": [],
+      "recommendation": "Obtain the missing data contracts for INT-001 (operations, request/response payloads) from the system owner and add them to the integration requirements.",
+      "verification": "Integration INT-001 defines at least one operation and one data contract.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QF-Q-OP-002-NO-UNITS",
+      "ruleId": "Q-OP-002",
+      "title": "Deployment architecture defines no deployment unit",
+      "description": "The deployment architecture was generated but contains no deployment unit, so there is nothing to implement or review.",
+      "severity": "major",
+      "classification": "confirmed-deficiency",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "recommendation": "Provide the runtime components (web frontend, API, worker, workflow runtime, ...) the solution needs in the deployment requirements, then regenerate the architecture.",
+      "verification": "The deployment architecture lists at least one deployment unit traced to the solution's workflows, integrations or agents.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QF-Q-TR-001-REQ-002",
+      "ruleId": "Q-TR-001",
+      "title": "REQ-002 is only referenced by a capability plan",
+      "description": "Must-have requirement REQ-002 appears in a capability plan (automation) but no generated architecture entity references it, so its realization cannot be verified.",
+      "severity": "minor",
+      "classification": "confirmed-deficiency",
+      "evidenceRefs": [
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-002"
+        }
+      ],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "recommendation": "Review REQ-002 and reference it from the workflow, integration, control or telemetry specification that implements it, or add that specification if it is missing.",
+      "verification": "At least one generated architecture entity references REQ-002 outside of a capability plan.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QF-Q-TR-001-REQ-004",
+      "ruleId": "Q-TR-001",
+      "title": "REQ-004 is only referenced by a capability plan",
+      "description": "Must-have requirement REQ-004 appears in a capability plan (ai) but no generated architecture entity references it, so its realization cannot be verified.",
+      "severity": "minor",
+      "classification": "confirmed-deficiency",
+      "evidenceRefs": [
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-004"
+        }
+      ],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "recommendation": "Review REQ-004 and reference it from the workflow, integration, control or telemetry specification that implements it, or add that specification if it is missing.",
+      "verification": "At least one generated architecture entity references REQ-004 outside of a capability plan.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QF-Q-TR-002-REQ-001",
+      "ruleId": "Q-TR-002",
+      "title": "REQ-001 has no acceptance criteria",
+      "description": "Must-have requirement REQ-001 defines no acceptance criteria, so there is no stated condition for deciding that the architecture satisfies it.",
+      "severity": "minor",
+      "classification": "confirmed-deficiency",
+      "evidenceRefs": [
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-001"
+        }
+      ],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "recommendation": "Agree with the requirement owner on observable acceptance criteria for REQ-001 and record them in the requirement's acceptanceCriteria.",
+      "verification": "REQ-001 lists at least one acceptance criterion that a reviewer could check.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QF-Q-TR-002-REQ-002",
+      "ruleId": "Q-TR-002",
+      "title": "REQ-002 has no acceptance criteria",
+      "description": "Must-have requirement REQ-002 defines no acceptance criteria, so there is no stated condition for deciding that the architecture satisfies it.",
+      "severity": "minor",
+      "classification": "confirmed-deficiency",
+      "evidenceRefs": [
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-002"
+        }
+      ],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "recommendation": "Agree with the requirement owner on observable acceptance criteria for REQ-002 and record them in the requirement's acceptanceCriteria.",
+      "verification": "REQ-002 lists at least one acceptance criterion that a reviewer could check.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QF-Q-TR-002-REQ-003",
+      "ruleId": "Q-TR-002",
+      "title": "REQ-003 has no acceptance criteria",
+      "description": "Must-have requirement REQ-003 defines no acceptance criteria, so there is no stated condition for deciding that the architecture satisfies it.",
+      "severity": "minor",
+      "classification": "confirmed-deficiency",
+      "evidenceRefs": [
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-003"
+        }
+      ],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "recommendation": "Agree with the requirement owner on observable acceptance criteria for REQ-003 and record them in the requirement's acceptanceCriteria.",
+      "verification": "REQ-003 lists at least one acceptance criterion that a reviewer could check.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QF-Q-TR-002-REQ-004",
+      "ruleId": "Q-TR-002",
+      "title": "REQ-004 has no acceptance criteria",
+      "description": "Must-have requirement REQ-004 defines no acceptance criteria, so there is no stated condition for deciding that the architecture satisfies it.",
+      "severity": "minor",
+      "classification": "confirmed-deficiency",
+      "evidenceRefs": [
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-004"
+        }
+      ],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "recommendation": "Agree with the requirement owner on observable acceptance criteria for REQ-004 and record them in the requirement's acceptanceCriteria.",
+      "verification": "REQ-004 lists at least one acceptance criterion that a reviewer could check.",
+      "requiresHumanReview": false
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "QR-Q-IM-001-INT-001",
+      "findingId": "QF-Q-IM-001-INT-001",
+      "ruleId": "Q-IM-001",
+      "title": "Specify the contract of integration INT-001",
+      "issue": "Integration INT-001 lacks data contracts",
+      "action": "Obtain the missing data contracts for INT-001 (operations, request/response payloads) from the system owner and add them to the integration requirements.",
+      "justification": "An integration without operations or data contracts gives a developer nothing to implement.",
+      "severity": "major",
+      "evidenceRefs": [],
+      "architectureRefs": [
+        {
+          "entityType": "integration",
+          "entityId": "INT-001"
+        }
+      ],
+      "qualityRefs": [],
+      "verification": "Integration INT-001 defines at least one operation and one data contract.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QR-Q-OP-002-NO-UNITS",
+      "findingId": "QF-Q-OP-002-NO-UNITS",
+      "ruleId": "Q-OP-002",
+      "title": "Identify the deployable units",
+      "issue": "Deployment architecture defines no deployment unit",
+      "action": "Provide the runtime components (web frontend, API, worker, workflow runtime, ...) the solution needs in the deployment requirements, then regenerate the architecture.",
+      "justification": "Deployment planning requires at least the units that will be deployed.",
+      "severity": "major",
+      "evidenceRefs": [],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "verification": "The deployment architecture lists at least one deployment unit traced to the solution's workflows, integrations or agents.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QR-Q-TR-001-REQ-002",
+      "findingId": "QF-Q-TR-001-REQ-002",
+      "ruleId": "Q-TR-001",
+      "title": "Link REQ-002 to the architecture element that realizes it",
+      "issue": "REQ-002 is only referenced by a capability plan",
+      "action": "Review REQ-002 and reference it from the workflow, integration, control or telemetry specification that implements it, or add that specification if it is missing.",
+      "justification": "Capability plans record what a capability considered; only a reference from a generated entity shows the requirement shaped the architecture.",
+      "severity": "minor",
+      "evidenceRefs": [
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-002"
+        }
+      ],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "verification": "At least one generated architecture entity references REQ-002 outside of a capability plan.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QR-Q-TR-001-REQ-004",
+      "findingId": "QF-Q-TR-001-REQ-004",
+      "ruleId": "Q-TR-001",
+      "title": "Link REQ-004 to the architecture element that realizes it",
+      "issue": "REQ-004 is only referenced by a capability plan",
+      "action": "Review REQ-004 and reference it from the workflow, integration, control or telemetry specification that implements it, or add that specification if it is missing.",
+      "justification": "Capability plans record what a capability considered; only a reference from a generated entity shows the requirement shaped the architecture.",
+      "severity": "minor",
+      "evidenceRefs": [
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-004"
+        }
+      ],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "verification": "At least one generated architecture entity references REQ-004 outside of a capability plan.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QR-Q-TR-002-REQ-001",
+      "findingId": "QF-Q-TR-002-REQ-001",
+      "ruleId": "Q-TR-002",
+      "title": "Define acceptance criteria for REQ-001",
+      "issue": "REQ-001 has no acceptance criteria",
+      "action": "Agree with the requirement owner on observable acceptance criteria for REQ-001 and record them in the requirement's acceptanceCriteria.",
+      "justification": "Acceptance criteria turn a must-have statement into something a reviewer can verify against the proposed architecture.",
+      "severity": "minor",
+      "evidenceRefs": [
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-001"
+        }
+      ],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "verification": "REQ-001 lists at least one acceptance criterion that a reviewer could check.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QR-Q-TR-002-REQ-002",
+      "findingId": "QF-Q-TR-002-REQ-002",
+      "ruleId": "Q-TR-002",
+      "title": "Define acceptance criteria for REQ-002",
+      "issue": "REQ-002 has no acceptance criteria",
+      "action": "Agree with the requirement owner on observable acceptance criteria for REQ-002 and record them in the requirement's acceptanceCriteria.",
+      "justification": "Acceptance criteria turn a must-have statement into something a reviewer can verify against the proposed architecture.",
+      "severity": "minor",
+      "evidenceRefs": [
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-002"
+        }
+      ],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "verification": "REQ-002 lists at least one acceptance criterion that a reviewer could check.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QR-Q-TR-002-REQ-003",
+      "findingId": "QF-Q-TR-002-REQ-003",
+      "ruleId": "Q-TR-002",
+      "title": "Define acceptance criteria for REQ-003",
+      "issue": "REQ-003 has no acceptance criteria",
+      "action": "Agree with the requirement owner on observable acceptance criteria for REQ-003 and record them in the requirement's acceptanceCriteria.",
+      "justification": "Acceptance criteria turn a must-have statement into something a reviewer can verify against the proposed architecture.",
+      "severity": "minor",
+      "evidenceRefs": [
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-003"
+        }
+      ],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "verification": "REQ-003 lists at least one acceptance criterion that a reviewer could check.",
+      "requiresHumanReview": false
+    },
+    {
+      "id": "QR-Q-TR-002-REQ-004",
+      "findingId": "QF-Q-TR-002-REQ-004",
+      "ruleId": "Q-TR-002",
+      "title": "Define acceptance criteria for REQ-004",
+      "issue": "REQ-004 has no acceptance criteria",
+      "action": "Agree with the requirement owner on observable acceptance criteria for REQ-004 and record them in the requirement's acceptanceCriteria.",
+      "justification": "Acceptance criteria turn a must-have statement into something a reviewer can verify against the proposed architecture.",
+      "severity": "minor",
+      "evidenceRefs": [
+        {
+          "entityType": "requirement",
+          "entityId": "REQ-004"
+        }
+      ],
+      "architectureRefs": [],
+      "qualityRefs": [],
+      "verification": "REQ-004 lists at least one acceptance criterion that a reviewer could check.",
+      "requiresHumanReview": false
+    }
+  ],
+  "summary": {
+    "totalRules": 17,
+    "ruleCounts": {
+      "pass": 8,
+      "warning": 2,
+      "fail": 2,
+      "unknown": 0,
+      "notApplicable": 5
+    },
+    "findingCountsBySeverity": {
+      "informational": 0,
+      "minor": 6,
+      "major": 2,
+      "critical": 0
+    },
+    "topPriorityRecommendationIds": [
+      "QR-Q-IM-001-INT-001",
+      "QR-Q-OP-002-NO-UNITS"
+    ],
+    "statements": [
+      "The score of 61.67/100 describes the completeness and consistency of the proposed architecture specification, based on 100.0% evidence coverage.",
+      "The assessment is deterministic and uses no language model; it does not establish that the solution is secure, compliant or production-ready."
+    ]
+  },
+  "limitations": [
+    "The score describes the completeness and consistency of a proposed architecture specification. It is not a measurement of any implemented or deployed system.",
+    "A high score does not imply that the solution is secure, compliant with any regulation or standard, or production-ready.",
+    "The absence of findings does not prove architectural quality: rules only evaluate conditions that the blueprint's structured data can demonstrate.",
+    "Rules that depend on keyword-classified requirement types report potential issues for human review, never confirmed deficiencies.",
+    "Dimension weights and thresholds are an initial project policy, not an industry-certified standard.",
+    "Evidence the blueprint does not carry (for example goals, desired outcomes and data entities) cannot be resolved by the evaluator and is reported as unverifiable rather than as an error.",
+    "Findings and recommendations are decision-support information for human reviewers; they are never an approval to deploy."
+  ]
+}

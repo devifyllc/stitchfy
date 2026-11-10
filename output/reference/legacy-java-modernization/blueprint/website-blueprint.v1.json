@@ -1,9 +1,9 @@
 {
   "project": {
     "schemaVersion": "1.0",
-    "generatedAt": "2026-09-15T03:40:36.749Z",
+    "generatedAt": "2026-11-10T04:32:33.649Z",
     "sourceFile": "legacy-java-modernization.md",
-    "frameworkVersion": "2.2.1"
+    "frameworkVersion": "2.3.0"
   },
   "business": {
     "name": "Order Portal Modernization",
