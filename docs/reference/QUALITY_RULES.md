@@ -8,6 +8,7 @@ Conventions used below:
 - *Must-have requirement* = `priority: "must"` with `metadata.inferred = false`.
 - **N/A** = `not-applicable`; **unknown** = applicable but not evaluable from the blueprint.
 - Statuses for multi-subject rules: no failing subject → `pass`; every subject failing → `fail`; otherwise `warning`.
+- Finding ids are `QF-<ruleId>-<subject>` (recommendations `QR-…`). The subject fragment is case-preserving and **injective**: letters, digits and `-` pass through and every other character is escaped as `_<HEX>_`, so two different subjects can never share an id. A rule that emits two *different* findings for the same subject aborts the assessment instead of silently losing one; an identical repeat is collapsed.
 - Every rule: `pass` carries no findings; `fail` needs ≥ 1 *confirmed-deficiency* finding; `needs-human-review` findings can only produce `warning`.
 
 All findings carry: title, description, severity, classification, evidence / architecture / quality references, recommended action, verification criterion and a `requiresHumanReview` flag (default `true` for `needs-human-review`).
@@ -20,18 +21,22 @@ All findings carry: title, description, severity, classification, evidence / arc
 - **pass:** every must-have requirement is traced. **fail:** none has any link (not even plan-only). **warning:** otherwise. **unknown:** must-have requirements exist but the blueprint has no generated architecture section.
 - **Findings:** one per requirement — *unlinked* (major, confirmed) or *plan-only* (minor, confirmed). Evidence: the requirement.
 - **Remediation:** link the requirement to the workflow / integration / control / telemetry specification that realizes it, or add the missing specification. **Verify:** a generated entity references it.
+- **Not coverage:** a requirement cited only by a **risk record** (top-level `risks`, `security.risks`, `modernization.architecture.risks`) is *not* traced — a risk says the requirement matters, not that the architecture addresses it. Such references are still integrity-checked by Q-TR-003.
 - **Limitation:** a reference proves the requirement shaped an entity, not that the entity is adequate.
 
-### Q-TR-002 — Acceptance criteria coverage · minor · weight 1
-- **Applies when:** ≥ 1 must-have requirement. **Input:** `requirements[].acceptanceCriteria`.
-- **pass:** all have ≥ 1 criterion. **warning:** any lacks criteria (one finding per requirement, confirmed). Never `fail` (non-critical deficiency).
-- **Limitation:** the v2.2 extractor never populates `acceptanceCriteria`, so generated blueprints warn for every must-have requirement; the finding is true of the specification but cannot be fixed from Markdown input in this release.
+### Q-TR-002 — Acceptance criteria coverage · minor · weight 1 · rule version 1.0.1
+- **Applies when:** ≥ 1 must-have requirement. **Input:** `requirements[].acceptanceCriteria` of *every* requirement.
+- **unknown:** **no requirement in the blueprint carries any criteria.** The v2.2 extractor never populates `acceptanceCriteria`, so an all-empty field cannot distinguish "the author omitted criteria" from "this pipeline cannot capture them". The rule reports insufficient evidence — no finding, no score penalty, lower evidence coverage — rather than a finding nobody can act on.
+- **pass:** all must-have requirements have ≥ 1 criterion. **warning:** at least one requirement in the blueprint shows criteria *can* be captured, yet a must-have requirement lacks them (one finding per requirement, confirmed). Never `fail` (non-critical deficiency).
+- **Why this decision:** v1.0.0 warned for every must-have requirement of every generated blueprint, penalizing the score for a producer limitation. The change alters scores and evidence coverage on the canonical scenarios (see QUALITY_SCORING.md), which is why the rule version was bumped; the policy version is unchanged because no weight, threshold or status value changed.
 
 ### Q-TR-003 — Reference integrity · major · weight 2
 - **Applies when:** the blueprint contains ≥ 1 structured reference.
 - **Input:** the reference inventory of the EvidenceIndex (`EvidenceReference`, `ArchitectureReference`, `relatedRequirementIds`/`requirementIds`).
 - **pass:** ≥ 1 reference resolved, none dangling. **fail:** any dangling reference (one finding per unresolved target, listing up to 3 locations). **unknown:** references exist but all are unverifiable.
-- **Limitation:** references to goals, outcomes, pain points, data entities, AI-agent / deployment / modernization needs and discovery `integration` needs cannot be checked (the blueprint does not serialize those collections) and are counted as *unverifiable*, not as errors. Traceability-link endpoints (`traceability[]`) are inventoried but never reported as dangling.
+- **Traceability-link endpoints** (`traceability[].fromId/toId`) are checked too. An endpoint found in a carried collection is resolved; one that is missing is **dangling** when its id prefix names a carried discovery type (`REQ-`, `PROC-`, `ACTOR-`, `SYS-`, `CONSTR-`, `BR-`, `GAP-` — the deterministic discovery id prefixes) and **unverifiable** otherwise (`PP-`, `GOAL-`, `OUTCOME-`, `DATA-`, malformed ids, ...). A missing `REQ-404` is therefore reported, never lost.
+- **Findings** are keyed by channel + type + id (`evidence-…`, `architecture-…`, `related-requirement-ids-…`, `traceability-…`), so the same missing target reached through two channels yields two findings.
+- **Limitation:** references to goals, outcomes, pain points, data entities, AI-agent / deployment / modernization needs and discovery `integration` needs cannot be checked (the blueprint does not serialize those collections) and are counted as *unverifiable*, not as errors.
 
 ## Architecture Completeness (25%)
 

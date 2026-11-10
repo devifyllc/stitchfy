@@ -13,6 +13,11 @@ All notable changes to Stitchfy are documented here. See `docs/releases/` for fu
 - `reports/architecture-quality.json`, `reports/architecture-quality.md`, and an **Architecture Quality** tab in `solution-report.html`.
 - Docs: `docs/architecture/ARCHITECTURE_QUALITY.md`, `docs/reference/QUALITY_RULES.md`, `docs/reference/QUALITY_SCORING.md`, `docs/architecture/decisions/ADR-005-architecture-quality-engine.md`, `docs/releases/2.3.0.md`.
 
+### Fixed (during 2.3.0 development)
+
+- Quality engine: traceability-link endpoints of a carried discovery type are now reported as dangling when missing; risk records no longer count as architecture coverage; finding ids can no longer collide; the 75 % coverage minimum and the 60 / 85 score thresholds are evaluated on unrounded values (stored coverage is truncated); every quality reference is validated against real entities in tests.
+- Q-TR-002 (rule 1.0.1) reports `unknown` instead of warning when no requirement in the blueprint carries acceptance criteria.
+
 ### Changed
 
 - The capability→blueprint-section map moved from a private constant in the solution orchestrator to `framework/core/registry/capability-sections.ts` (shared with the quality engine; behaviour unchanged).

@@ -60,8 +60,8 @@ Integration points in existing code (all additive):
 1. The pipeline structurally validates the completed blueprint (existing behaviour).
 2. `evaluateArchitectureQuality(blueprint)` builds an **EvidenceIndex** once, then runs every registered rule against it.
 3. Each rule returns `not-applicable` (decided by `appliesTo`) or one of `pass | warning | fail | unknown` with a rationale, references and finding drafts.
-4. The runner assigns deterministic ids (`QF-<ruleId>-<subject>`, `QR-<ruleId>-<subject>`), sorts findings/recommendations (critical → major → minor → informational, then rule id, then finding id) and de-duplicates findings per rule+subject.
-5. `scoring.ts` computes dimension scores, evidence coverage, the overall score and the gate (see [QUALITY_SCORING.md](../reference/QUALITY_SCORING.md)).
+4. The runner assigns deterministic ids (`QF-<ruleId>-<subject>`, `QR-<ruleId>-<subject>`) using an **injective, case-preserving** subject fragment (every character other than letters, digits and `-` is escaped as `_<HEX>_`), so distinct subjects can never collide. An identical repeated finding is collapsed; two *different* findings for one subject abort the assessment. Findings/recommendations are sorted critical → major → minor → informational, then rule id, then finding id.
+5. `scoring.ts` computes dimension scores, evidence coverage, the overall score and the gate (see [QUALITY_SCORING.md](../reference/QUALITY_SCORING.md)). Threshold decisions use the **unrounded** values; the stored score is rounded and the stored coverage truncated, so a displayed number can never claim a threshold the exact value misses.
 6. The assembled assessment is **parsed through its own Zod schema** before it is returned; an assessment that violates its contract throws instead of being emitted.
 7. The orchestrator attaches the result as `blueprint.quality`, re-validates, persists, then **re-reads the persisted blueprint** to produce `architecture-quality.json`, `architecture-quality.md` and the HTML tab. Reports never evaluate rules or recompute numbers.
 
@@ -74,7 +74,9 @@ The function is pure and synchronous: no I/O, clock, randomness or mutation of i
 - **Entity table** — requirements, processes, systems, actors, constraints, business rules, information gaps, workflows, steps, approvals, integrations, data contracts, AI agents/tools, deployment units.
 - **Reference inventory** — every `EvidenceReference`, `ArchitectureReference` and `relatedRequirementIds`/`requirementIds` array found in the generated sections (`automation, ai, integrations, architecture, security, governance, observability, modernization, risks`), with the JSON path where it was found. `planning`, `capabilities[].output` and `artifacts` are deliberately not walked.
 - **Resolution** — each reference is `resolved`, `dangling` (its kind is carried by the blueprint but the id is absent) or `unverifiable` (its kind is not serialized — goals, pain points, outcomes, data entities, AI-agent / deployment / modernization needs, and an `EvidenceReference` of type `integration`, which names a discovery *IntegrationNeed*). A dangling reference is recorded and never counts as support; an unverifiable one is never reported as an error.
-- **Requirement links** — a requirement is *traced* when a generated architecture entity references it; a reference found only inside a capability `plan` is a weaker, separate `plan` level.
+- **Traceability endpoints** — `traceability[]` endpoints resolve against the carried collections; a missing endpoint is `dangling` when its id prefix names a carried discovery type (`REQ-`, `PROC-`, `ACTOR-`, `SYS-`, `CONSTR-`, `BR-`, `GAP-`) and `unverifiable` otherwise.
+- **Requirement links** — a requirement is *traced* when a generated architecture entity references it; a reference found only inside a capability `plan` is a weaker, separate `plan` level. References inside **risk records** (`risks`, `security.risks`, `modernization.architecture.risks`) are integrity-checked but never count as coverage: a risk says a requirement matters, not that the architecture addresses it.
+- **Quality references** — `resolveQualityRef(kind, id)` resolves a `QualityEntityReference` against the entities the blueprint carries (capabilities, security / telemetry / resilience requirements, data protection, governance controls, workflow approvals, exporter bundles, modernization candidates, risks, gaps); kinds that carry no ids (`traceability-link`) are `unverifiable`. Tests assert every reference in every canonical finding resolves.
 
 Traceability is **never** inferred by comparing words in a requirement with words in the architecture.
 
@@ -83,7 +85,7 @@ Traceability is **never** inferred by comparing words in a requirement with word
 Two facts about the v2.2 discovery model shape what rules can honestly claim; they are surfaced, not hidden:
 
 - `RequirementItem.type` is assigned by **keyword classification** of the description. Rules that depend on it (Q-AC-004, Q-SG-001) can therefore only raise `needs-human-review` findings and at most a `warning` — never a confirmed `fail`.
-- `RequirementItem.acceptanceCriteria` is **never populated** by the v2.2 extractor, so Q-TR-002 reports a warning for every must-have requirement of a generated blueprint. The finding is true of the specification; the limitation is documented in the rule's rationale.
+- `RequirementItem.acceptanceCriteria` is **never populated** by the v2.2 extractor. Q-TR-002 therefore reports `unknown` (not a warning) when *no* requirement in the blueprint carries criteria, because an all-empty field cannot distinguish an author's omission from a pipeline limitation; it warns only once some requirement proves criteria can be captured.
 
 ## Rule interface (experimental TypeScript API)
 

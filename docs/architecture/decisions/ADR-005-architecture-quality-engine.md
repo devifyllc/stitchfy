@@ -42,3 +42,15 @@
 - Every freshly generated blueprint gains a `quality` section and two report files; consumers that ignore unknown optional fields are unaffected.
 - Reference outputs under `output/reference/` change (they now include the section) and must be regenerated deliberately.
 - Rule outcomes on the canonical examples are snapshot-tested; changing a rule, weight or generator output requires a conscious snapshot update (and, for scoring semantics, a new policy version).
+
+## Amendments (post-review, still v2.3.0 on `development`)
+
+A repository inspection of commit `6d9c06b` produced five findings, all fixed before any release:
+
+1. **Traceability endpoints escaped Q-TR-003.** Endpoints missing from the blueprint were always `unverifiable`. A missing endpoint is now `dangling` when its id prefix names a carried discovery type, `unverifiable` otherwise.
+2. **Risk records counted as architecture coverage.** The reference walk fed `risks` into the requirement links used by Q-TR-001. Risk records are now integrity-checked but excluded from coverage.
+3. **Finding ids could collide.** Normalizing subject keys let `REQ-1` and `REQ 1` share an id, and the later finding was silently dropped. The id fragment is now injective and case-preserving, and different findings for one subject abort the assessment.
+4. **Coverage was rounded before the 75 % gate check.** Threshold decisions now use unrounded values (the same defect existed for the 60 / 85 score thresholds and is fixed too); stored coverage is truncated so it cannot overstate.
+5. **Quality references were not validated.** The pipeline test assertion `capIds.has(r.id) || r.id.length > 0` could never fail. The index now resolves `QualityEntityReference`s and the test asserts every evidence, architecture and quality reference of every canonical finding resolves.
+
+Decided on review: **Q-TR-002** returns `unknown` when no requirement in the blueprint carries acceptance criteria (rule version 1.0.1; policy version unchanged). This lowers evidence coverage and changes two canonical scores (see `docs/releases/2.3.0.md`).

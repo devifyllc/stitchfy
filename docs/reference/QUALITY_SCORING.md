@@ -60,7 +60,16 @@ overallScore = Σ(policyWeight × dimensionScore) / Σ(policyWeight)            
 
 Reported **only if `overallCoverage ≥ 0.75`** (the minimum evidence coverage). Otherwise `overallScore = null` — a number is never invented. A solution with nothing applicable is never reported as 100/100.
 
-Rounding: dimension scores to 2 decimals and coverage to 4 decimals *before* they are combined, so the persisted numbers can be re-derived exactly from the persisted rule results and this policy. The 75% test uses the stored (4-decimal) coverage.
+### Exact values decide; stored values are for display
+
+Every threshold decision — the 75 % coverage minimum, the 60 blocking score and the 85 pass score — is made on the **unrounded** numbers, computed from the exact rule weights and exact (unrounded) dimension scores and coverages. Only the stored values are rounded:
+
+| Stored value | Rounding | Why |
+|---|---|---|
+| dimension / overall score | nearest 2 decimals | display |
+| dimension / overall evidence coverage | **truncated** to 4 decimals | a stored coverage can never look like it meets the minimum when the exact value does not (74.996 % is stored as `0.7499`, not `0.75`) |
+
+Consequences, all covered by tests: an exact score of 59.996 is `blocked` although it is stored as `60`; 84.996 is `needs-review` although stored as `85`. When rounding would make the stored score reach a threshold the exact value misses, `gateReasons` quotes the unrounded value (for example `59.9960 (unrounded)`). The only tolerance is 1e-9, which absorbs floating-point representation error and nothing else. Because the overall score is computed from unrounded dimension scores, it can differ by 0.01 from a hand calculation that starts from the stored (rounded) dimension scores.
 
 ## 6. Quality gate
 
@@ -78,21 +87,24 @@ Only Q-AC-001 (Selected capability execution) is `critical` in policy v1.
 
 ## 7. Worked example
 
-Order Platform (`examples/reference/order-platform.md`), 17 rules, 12 applicable:
+Order Platform (`examples/reference/order-platform.md`), 17 rules, 12 applicable (11 assessed, 1 unknown):
 
-| Dimension | Score | Coverage |
-|---|---:|---:|
-| Requirements & Traceability | 66.67 | 100% |
-| Architecture Completeness | 100 | 100% |
-| Security & Governance | — (not applicable) | — |
-| Operational Readiness | 33.33 | 100% |
-| Implementation Readiness | 70 | 100% |
+| Dimension | Status | Score | Coverage |
+|---|---|---:|---:|
+| Requirements & Traceability | partially-evaluated | 70 | 83.33% |
+| Architecture Completeness | scored | 100 | 100% |
+| Security & Governance | not-applicable | — | — |
+| Operational Readiness | scored | 33.33 | 100% |
+| Implementation Readiness | scored | 70 | 100% |
 
-Overall = (0.25×66.67 + 0.25×100 + 0.15×33.33 + 0.15×70) / (0.25+0.25+0.15+0.15) = **71.46**, coverage 100%. Warnings/failures exist → gate `needs-review`.
+Requirements & Traceability: Q-TR-001 warning (weight 3 × 0.5), Q-TR-003 pass (2 × 1) over assessable weight 5 → 70; Q-TR-002 (weight 1) is `unknown` because the generated blueprint carries no acceptance criteria at all, so coverage is 5/6.
+
+Overall score = (0.25×70 + 0.25×100 + 0.15×33.33 + 0.15×70) / 0.80 = **72.5**.
+Overall coverage = (0.25×0.8333 + 0.25 + 0.15 + 0.15) / 0.80 = 0.9479 (stored truncated). Warnings, a failure and an unknown rule exist → gate `needs-review`.
 
 ## 8. Interpretation and limitations
 
 - Scores are comparable between iterations only when `policyVersion` and the set of applicable rules are comparable.
 - Rules only evaluate conditions the blueprint's structured data can demonstrate; keyword-classified fields yield `needs-human-review`, never confirmed deficiencies.
-- `unknown` is not a pass: it lowers coverage and keeps the gate at `needs-review` or `insufficient-evidence`.
+- `unknown` is not a pass: it lowers coverage and keeps the gate at `needs-review` or `insufficient-evidence`. A rule that is `unknown` because the *producer* cannot capture a field (Q-TR-002 on v2.2-generated blueprints) lowers coverage but does not lower the score.
 - The 85/60/75 thresholds are policy choices, not statistical results.
