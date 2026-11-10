@@ -28,7 +28,7 @@
         "Q-TR-002",
         "Q-TR-003"
       ],
-      "explanation": "1 applicable rule(s) could not be evaluated for lack of evidence; the score covers 83.3% of the applicable rule weight."
+      "explanation": "1 applicable rule(s) could not be evaluated for lack of evidence; the score covers 83.33% of the applicable rule weight."
     },
     {
       "dimension": "architecture-completeness",
@@ -120,7 +120,7 @@
   "ruleResults": [
     {
       "ruleId": "Q-TR-001",
-      "ruleVersion": "1.0.0",
+      "ruleVersion": "1.0.1",
       "ruleName": "Required requirement traceability",
       "status": "warning",
       "dimension": "requirements-traceability",
@@ -185,7 +185,7 @@
     },
     {
       "ruleId": "Q-TR-003",
-      "ruleVersion": "1.0.0",
+      "ruleVersion": "1.0.1",
       "ruleName": "Reference integrity",
       "status": "pass",
       "dimension": "requirements-traceability",
@@ -293,7 +293,7 @@
     },
     {
       "ruleId": "Q-SG-001",
-      "ruleVersion": "1.0.0",
+      "ruleVersion": "1.0.1",
       "ruleName": "Security requirement coverage",
       "status": "not-applicable",
       "dimension": "security-governance",
@@ -611,7 +611,7 @@
       "QR-Q-OP-002-NO-UNITS"
     ],
     "statements": [
-      "The score of 62.5/100 describes the completeness and consistency of the proposed architecture specification, based on 95.8% evidence coverage.",
+      "The score of 62.5/100 describes the completeness and consistency of the proposed architecture specification, based on 95.83% evidence coverage.",
       "The assessment is deterministic and uses no language model; it does not establish that the solution is secure, compliant or production-ready."
     ]
   },
@@ -622,6 +622,7 @@
     "Rules that depend on keyword-classified requirement types report potential issues for human review, never confirmed deficiencies.",
     "Dimension weights and thresholds are an initial project policy, not an industry-certified standard.",
     "Evidence the blueprint does not carry (for example goals, desired outcomes and data entities) cannot be resolved by the evaluator and is reported as unverifiable rather than as an error.",
-    "Findings and recommendations are decision-support information for human reviewers; they are never an approval to deploy."
+    "Findings and recommendations are decision-support information for human reviewers; they are never an approval to deploy.",
+    "Two assessments are comparable only when their policyVersion, the version of every rule (ruleVersion) and the set of applicable rules all match; a change in any of these can move a score without any change to the architecture."
   ]
 }
