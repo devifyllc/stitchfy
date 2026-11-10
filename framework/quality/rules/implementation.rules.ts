@@ -6,7 +6,7 @@
  */
 
 import type { ArchitectureQualityRule, FindingDraft } from "../engine/rule.types.js";
-import { aggregateStatus, applicable, archRef, byId, listIds, notApplicable, passed, policyWeight, unknownResult } from "./rule-helpers.js";
+import { aggregateStatus, applicable, archRef, byId, notApplicable, passed, policyWeight, unknownResult } from "./rule-helpers.js";
 
 /** Q-IM-001 — integration contracts must be specified well enough to implement. */
 export const integrationContractReadiness: ArchitectureQualityRule = {

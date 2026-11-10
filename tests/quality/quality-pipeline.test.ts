@@ -18,6 +18,7 @@ import { validateSolutionBlueprint } from "../../framework/schemas/solution-blue
 import type { SolutionBlueprint } from "../../framework/schemas/solution-blueprint/solution-blueprint.types.js";
 import { evaluateArchitectureQuality } from "../../framework/quality/engine/evaluate-architecture.js";
 import { buildEvidenceIndex } from "../../framework/quality/engine/evidence-index.js";
+import { createDefaultRegistry } from "../../framework/core/registry/default-capabilities.js";
 import { ArchitectureQualityAssessmentSchema } from "../../framework/quality/schemas/architecture-quality.schema.js";
 
 const REPO_ROOT = process.cwd();
@@ -43,22 +44,24 @@ function load(id: string) {
 }
 
 /** Regression snapshot of policy v1 over the canonical examples — an intentional change to a rule, a weight or the generators must update these consciously. */
-const EXPECTED: Record<string, { score: number; gate: string; statuses: Record<string, string> }> = {
+const EXPECTED: Record<string, { score: number; coverage: number; gate: string; statuses: Record<string, string> }> = {
   "appointment-automation-ai": {
-    score: 61.67,
+    score: 62.5,
+    coverage: 0.9583,
     gate: "needs-review",
     statuses: {
-      "Q-TR-001": "warning", "Q-TR-002": "warning", "Q-TR-003": "pass", "Q-AC-001": "pass", "Q-AC-002": "pass", "Q-AC-003": "pass", "Q-AC-004": "pass",
+      "Q-TR-001": "warning", "Q-TR-002": "unknown", "Q-TR-003": "pass", "Q-AC-001": "pass", "Q-AC-002": "pass", "Q-AC-003": "pass", "Q-AC-004": "pass",
       "Q-SG-001": "not-applicable", "Q-SG-002": "pass", "Q-SG-003": "pass", "Q-SG-004": "pass",
       "Q-OP-001": "not-applicable", "Q-OP-002": "fail", "Q-OP-003": "not-applicable",
       "Q-IM-001": "fail", "Q-IM-002": "not-applicable", "Q-IM-003": "not-applicable",
     },
   },
   "order-platform": {
-    score: 71.46,
+    score: 72.5,
+    coverage: 0.9479,
     gate: "needs-review",
     statuses: {
-      "Q-TR-001": "warning", "Q-TR-002": "warning", "Q-TR-003": "pass", "Q-AC-001": "pass", "Q-AC-002": "pass", "Q-AC-003": "pass", "Q-AC-004": "pass",
+      "Q-TR-001": "warning", "Q-TR-002": "unknown", "Q-TR-003": "pass", "Q-AC-001": "pass", "Q-AC-002": "pass", "Q-AC-003": "pass", "Q-AC-004": "pass",
       "Q-SG-001": "not-applicable", "Q-SG-002": "not-applicable", "Q-SG-003": "not-applicable", "Q-SG-004": "not-applicable",
       "Q-OP-001": "fail", "Q-OP-002": "warning", "Q-OP-003": "warning",
       "Q-IM-001": "warning", "Q-IM-002": "not-applicable", "Q-IM-003": "pass",
@@ -66,6 +69,7 @@ const EXPECTED: Record<string, { score: number; gate: string; statuses: Record<s
   },
   "legacy-java-modernization": {
     score: 86.81,
+    coverage: 1,
     gate: "needs-review",
     statuses: {
       "Q-TR-001": "not-applicable", "Q-TR-002": "not-applicable", "Q-TR-003": "pass", "Q-AC-001": "pass", "Q-AC-002": "pass", "Q-AC-003": "pass", "Q-AC-004": "not-applicable",
@@ -111,7 +115,7 @@ for (const def of REFERENCE_SOLUTIONS) {
       assert.equal(q.overallScore, expected.score);
       assert.equal(q.gateStatus, expected.gate);
       assert.deepEqual(Object.fromEntries(q.ruleResults.map((r) => [r.ruleId, r.status])), expected.statuses);
-      assert.equal(q.evidenceCoverage, 1);
+      assert.equal(q.evidenceCoverage, expected.coverage);
     });
 
     test("re-evaluating the persisted blueprint reproduces the persisted assessment byte-for-byte", () => {
@@ -128,19 +132,39 @@ for (const def of REFERENCE_SOLUTIONS) {
       assert.equal(JSON.stringify(blueprint), before);
     });
 
-    test("every finding is grounded in entities that exist in the blueprint", () => {
+    test("every finding reference resolves to a real entity (evidence, architecture AND quality references)", () => {
       const { blueprint } = load(def.id);
       const index = buildEvidenceIndex(blueprint);
-      const gapIds = new Set((blueprint.informationGaps ?? []).map((g) => g.id));
-      const capIds = new Set((blueprint.capabilities ?? []).map((c) => c.capabilityId));
+      const registryCapabilities = new Set(createDefaultRegistry().getAll().map((c) => c.id));
+      let checked = 0;
       for (const f of blueprint.quality!.findings) {
         for (const r of f.evidenceRefs) {
+          const resolution = index.resolve(r.entityType, r.entityId, "evidence");
+          assert.notEqual(resolution, "dangling", `${f.id}: evidence ${r.entityType}:${r.entityId}`);
           if (r.entityType === "requirement") assert.ok(index.requirements.has(r.entityId), `${f.id}: ${r.entityId}`);
-          if (r.entityType === "information-gap") assert.ok(gapIds.has(r.entityId) || (blueprint.planning?.unresolvedGaps ?? []).includes(r.entityId));
+          if (r.entityType === "information-gap") assert.ok(index.has("information-gap", r.entityId) || (blueprint.planning?.unresolvedGaps ?? []).includes(r.entityId), `${f.id}: ${r.entityId}`);
+          checked++;
         }
-        for (const r of f.architectureRefs) assert.ok(index.has(r.entityType, r.entityId), `${f.id}: ${r.entityType}:${r.entityId}`);
-        for (const r of f.qualityRefs) if (r.kind === "capability") assert.ok(capIds.has(r.id) || r.id.length > 0);
+        for (const r of f.architectureRefs) {
+          assert.equal(index.resolve(r.entityType, r.entityId, "architecture"), "resolved", `${f.id}: architecture ${r.entityType}:${r.entityId}`);
+          checked++;
+        }
+        for (const r of f.qualityRefs) {
+          const resolution = index.resolveQualityRef(r.kind, r.id);
+          const known = resolution === "resolved" || (r.kind === "capability" && registryCapabilities.has(r.id));
+          assert.ok(known, `${f.id}: quality ref ${r.kind}:${r.id} is ${resolution} and is not a registered capability`);
+          checked++;
+        }
         assert.ok(f.recommendation && f.verification);
+      }
+      assert.ok(checked > 0 || blueprint.quality!.findings.length === 0, "at least some references were verified");
+    });
+
+    test("no finding or coverage link is built on a risk record", () => {
+      const { blueprint } = load(def.id);
+      const index = buildEvidenceIndex(blueprint);
+      for (const req of blueprint.requirements ?? []) {
+        for (const link of index.requirementLinks(req.id)) assert.ok(!/(^|\.)risks(\[|\.)/.test(link.path), `${req.id} linked via ${link.path}`);
       }
     });
 

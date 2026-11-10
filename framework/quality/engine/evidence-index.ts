@@ -23,6 +23,7 @@
 import type { SolutionBlueprint } from "../../schemas/solution-blueprint/solution-blueprint.types.js";
 import type { RequirementItem } from "../../discovery/requirements/requirement.types.js";
 import type { CapabilityExecutionResult } from "../../schemas/capability/capability-result.types.js";
+import type { QualityEntityKind } from "../schemas/architecture-quality.types.js";
 
 /** Generated-architecture sections that are walked for references. `planning`, `capabilities[].output` and `artifacts` are deliberately not walked (they duplicate or merely describe the sections below). */
 export const ARCHITECTURE_SECTIONS = [
@@ -51,6 +52,12 @@ export interface IndexedReference {
   path: string;
   /** True when found inside a capability `plan` (an input to generation) rather than a generated architecture entity. */
   inPlan: boolean;
+  /**
+   * True when found inside a RiskAssessment record (the top-level `risks`, `security.risks`,
+   * `modernization.architecture.risks`). A risk that cites a requirement is still checked for
+   * integrity (Q-TR-003) but is NOT evidence that the requirement is covered by the architecture.
+   */
+  inRiskRecord: boolean;
   resolution: ReferenceResolution;
 }
 
@@ -73,6 +80,8 @@ export interface EvidenceIndex {
   /** Whether the blueprint contains at least one generated architecture section. */
   readonly hasArchitectureSections: boolean;
   has(kind: string, id: string): boolean;
+  /** Resolves a QualityEntityReference against the blueprint (`unverifiable` for kinds that carry no ids, e.g. traceability links). */
+  resolveQualityRef(kind: QualityEntityKind, id: string): ReferenceResolution;
   /** Links from generated architecture to a requirement (empty array = none found). */
   requirementLinks(requirementId: string): readonly RequirementLink[];
   resolve(entityType: string, entityId: string, channel?: "evidence" | "architecture"): ReferenceResolution;
@@ -105,6 +114,30 @@ const RESOLVABLE_ARCHITECTURE_TYPES = new Set([
  * discovery IntegrationNeed rather than an IntegrationDefinition). These are
  * `unverifiable`, never `dangling`.
  */
+
+/**
+ * Traceability links name endpoints by bare id. An endpoint missing from every collection the blueprint
+ * carries is `dangling` only when its id prefix identifies a carried discovery type — the prefixes below are
+ * the deterministic `makeIdGenerator()` prefixes of the discovery extractors (see PUBLIC_CONTRACTS.md "ID
+ * semantics"). Any other prefix (PP-, GOAL-, OUTCOME-, DATA-, ...) names an entity the blueprint does not
+ * serialize and stays `unverifiable`.
+ */
+const DISCOVERY_ID_PREFIXES: Readonly<Record<string, string>> = {
+  REQ: "requirement",
+  PROC: "process",
+  ACTOR: "actor",
+  SYS: "system",
+  CONSTR: "constraint",
+  BR: "business-rule",
+  GAP: "information-gap",
+};
+
+function discoveryTypeFromPrefix(id: string): string | undefined {
+  const match = /^([A-Z]+)-\d+$/.exec(id);
+  return match ? DISCOVERY_ID_PREFIXES[match[1]] : undefined;
+}
+
+const isRiskRecordPath = (path: string) => path.split(".").some((segment) => segment.replace(/\[\d+\]$/, "") === "risks");
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -152,6 +185,53 @@ function buildEntityTable(blueprint: SolutionBlueprint): Map<string, Set<string>
   return table;
 }
 
+function buildQualityEntityTable(blueprint: SolutionBlueprint): Map<QualityEntityKind, Set<string>> {
+  const table = new Map<QualityEntityKind, Set<string>>();
+  const bucket = (kind: QualityEntityKind) => {
+    let s = table.get(kind);
+    if (!s) table.set(kind, (s = new Set()));
+    return s;
+  };
+
+  const capabilities = bucket("capability");
+  for (const c of blueprint.capabilities ?? []) capabilities.add(c.capabilityId);
+  for (const id of blueprint.planning?.selectedCapabilities ?? []) capabilities.add(id);
+  for (const d of blueprint.planning?.decisions ?? []) capabilities.add(d.capabilityId);
+  for (const a of blueprint.planning?.assessments ?? []) capabilities.add(a.capabilityId);
+
+  addAll(bucket("security-requirement"), blueprint.security?.requirements);
+  addAll(bucket("data-protection"), blueprint.security?.dataProtection);
+  addAll(bucket("telemetry-requirement"), blueprint.observability?.architecture?.telemetryRequirements);
+  addAll(bucket("resilience-requirement"), blueprint.architecture?.architecture?.resilienceRequirements);
+
+  const exports = bucket("integration-export");
+  for (const b of blueprint.integrations?.exports ?? []) exports.add(`${b.exporterId}-${b.integrationId}`);
+  for (const b of blueprint.modernization?.exports ?? []) exports.add(`${b.exporterId}-${b.candidateId}`);
+
+  const candidates = bucket("modernization-candidate");
+  addAll(candidates, blueprint.modernization?.architecture?.profiles);
+  addAll(candidates, blueprint.modernization?.architecture?.migrationCandidates);
+
+  const governance = bucket("governance-control");
+  addAll(governance, blueprint.governance?.humanOversight);
+  addAll(governance, blueprint.governance?.policies);
+  addAll(governance, blueprint.governance?.decisionControls);
+  addAll(governance, blueprint.governance?.aiAgentControls);
+
+  const approvals = bucket("workflow-approval");
+  addAll(approvals, blueprint.automation?.plan?.humanTouchpoints);
+  for (const wf of blueprint.automation?.workflows ?? []) addAll(approvals, wf.approvals);
+
+  const risks = bucket("risk");
+  addAll(risks, blueprint.risks);
+  addAll(risks, blueprint.security?.risks);
+  addAll(risks, blueprint.modernization?.architecture?.risks);
+
+  addAll(bucket("information-gap"), blueprint.informationGaps);
+  // "traceability-link": links have no ids → not registered → `unverifiable`.
+  return table;
+}
+
 // ─── Builder ────────────────────────────────────────────────────────────────
 
 export function buildEvidenceIndex(blueprint: Readonly<SolutionBlueprint>): EvidenceIndex {
@@ -177,8 +257,9 @@ export function buildEvidenceIndex(blueprint: Readonly<SolutionBlueprint>): Evid
 
   const record = (channel: ReferenceChannel, entityType: string, entityId: string, section: string, path: string, inPlan: boolean) => {
     const resolution = channel === "related-requirement-ids" ? resolve("requirement", entityId, "evidence") : resolve(entityType, entityId, channel);
-    references.push({ channel, entityType, entityId, section, path, inPlan, resolution });
-    if (entityType === "requirement" && resolution === "resolved") {
+    const inRiskRecord = isRiskRecordPath(path);
+    references.push({ channel, entityType, entityId, section, path, inPlan, inRiskRecord, resolution });
+    if (entityType === "requirement" && resolution === "resolved" && !inRiskRecord) {
       const list = reqLinks.get(entityId) ?? [];
       list.push({ section, path, level: inPlan ? "plan" : "entity" });
       reqLinks.set(entityId, list);
@@ -222,24 +303,34 @@ export function buildEvidenceIndex(blueprint: Readonly<SolutionBlueprint>): Evid
     walk(value, section, section, false);
   }
 
-  // Traceability links: endpoints are discovery ids of mixed types. Verified only when the id exists in a
-  // collection the blueprint carries; otherwise `unverifiable` (the goal/outcome/pain-point collections are not serialized).
+  // Traceability links: an endpoint is resolved if any carried collection has it; otherwise it is dangling when its
+  // id prefix names a carried discovery type, and unverifiable when it names a type the blueprint does not serialize.
   const discoveryIdKinds: Array<[string, Set<string>]> = ["requirement", "process", "system", "actor", "constraint", "business-rule", "information-gap"].map((k) => [k, entities.get(k) ?? new Set<string>()]);
   (bp.traceability ?? []).forEach((link, i) => {
     for (const end of ["fromId", "toId"] as const) {
       const id = link[end];
       const found = discoveryIdKinds.find(([, ids]) => ids.has(id));
+      const prefixType = found ? undefined : discoveryTypeFromPrefix(id);
       references.push({
         channel: "traceability",
-        entityType: found?.[0] ?? "unknown",
+        entityType: found?.[0] ?? prefixType ?? "unknown",
         entityId: id,
         section: "traceability",
         path: `traceability[${i}].${end}`,
         inPlan: false,
-        resolution: found ? "resolved" : "unverifiable",
+        inRiskRecord: false,
+        resolution: found ? "resolved" : prefixType ? "dangling" : "unverifiable",
       });
     }
   });
+
+  // QualityEntityReference resolution (kinds the frozen reference unions cannot express).
+  const qualityEntities = buildQualityEntityTable(bp);
+  const resolveQualityRef = (kind: QualityEntityKind, id: string): ReferenceResolution => {
+    const ids = qualityEntities.get(kind);
+    if (ids === undefined) return "unverifiable";
+    return ids.has(id) ? "resolved" : "dangling";
+  };
 
   const dangling = references.filter((r) => r.resolution === "dangling");
   const unverifiable = references.filter((r) => r.resolution === "unverifiable");
@@ -253,6 +344,7 @@ export function buildEvidenceIndex(blueprint: Readonly<SolutionBlueprint>): Evid
     unverifiableReferences: unverifiable,
     hasArchitectureSections,
     has: (kind, id) => entities.get(kind)?.has(id) ?? false,
+    resolveQualityRef,
     requirementLinks: (id) => reqLinks.get(id) ?? [],
     resolve: (entityType, entityId, channel = "architecture") => resolve(entityType, entityId, channel),
   };

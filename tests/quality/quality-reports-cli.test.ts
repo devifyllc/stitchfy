@@ -67,7 +67,9 @@ describe("hostile blueprint content", () => {
     });
     const a = evaluateArchitectureQuality(bp);
     assert.notEqual(a.overallScore, 100);
-    assert.equal(a.ruleResults.find((r) => r.ruleId === "Q-TR-002")!.status, "warning");
+    assert.equal(a.overallScore, null); // nothing assessable → no score, regardless of what the text demands
+    assert.equal(a.ruleResults.find((r) => r.ruleId === "Q-TR-002")!.status, "unknown");
+    assert.equal(a.gateStatus, "insufficient-evidence");
   });
 });
 

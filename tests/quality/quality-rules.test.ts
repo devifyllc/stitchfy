@@ -59,6 +59,16 @@ describe("Q-TR-001 required requirement traceability", () => {
   test("unknown: must requirements exist but there is no architecture section to trace into", () => {
     assert.equal(status(run(requiredRequirementTraceability, minimalBlueprint({ requirements: [req("REQ-001")] }))), "unknown");
   });
+  test("a risk record that cites a requirement is not architecture coverage", () => {
+    const risk = { id: "RISK-001", category: "security", description: "d", evidenceRefs: [evidenceRef("requirement", "REQ-001")], relatedArchitectureRefs: [] };
+    const onlyRisk = minimalBlueprint({ requirements: [req("REQ-001")], risks: [risk], security: { requirements: [], risks: [risk] }, integrations: integrationsSection([integration("INT-001")]) });
+    const r = run(requiredRequirementTraceability, onlyRisk);
+    assert.equal(r.evaluation!.status, "fail");
+    assert.equal(r.evaluation!.findings[0].subjectKey, "REQ-001");
+    // ...while a real architecture entity next to the risk does cover it
+    const both = minimalBlueprint({ requirements: [req("REQ-001")], risks: [risk], integrations: integrationsSection([integration("INT-001", { relatedRequirementIds: ["REQ-001"] })]) });
+    assert.equal(run(requiredRequirementTraceability, both).evaluation!.status, "pass");
+  });
   test("keyword similarity is never traceability", () => {
     const bp = minimalBlueprint({
       requirements: [req("REQ-001", { description: "Send customer notification emails" })],
@@ -69,13 +79,25 @@ describe("Q-TR-001 required requirement traceability", () => {
 });
 
 describe("Q-TR-002 acceptance criteria coverage", () => {
-  test("pass", () => assert.equal(status(run(acceptanceCriteriaCoverage, minimalBlueprint({ requirements: [req("REQ-001", { acceptanceCriteria: ["Given…"] })] }))), "pass"));
-  test("warning with one finding per requirement", () => {
+  test("pass: every must requirement has criteria", () => assert.equal(status(run(acceptanceCriteriaCoverage, minimalBlueprint({ requirements: [req("REQ-001", { acceptanceCriteria: ["Given…"] })] }))), "pass"));
+  test("warning (one finding per requirement) once ANY requirement shows criteria can be captured", () => {
     const r = run(acceptanceCriteriaCoverage, minimalBlueprint({ requirements: [req("REQ-001"), req("REQ-002", { acceptanceCriteria: ["x"] })] }));
     assert.equal(r.evaluation!.status, "warning");
     assert.deepEqual(r.evaluation!.findings.map((f) => f.subjectKey), ["REQ-001"]);
   });
+  test("a non-must requirement carrying criteria is enough proof that criteria can be captured", () => {
+    const r = run(acceptanceCriteriaCoverage, minimalBlueprint({ requirements: [req("REQ-001"), req("REQ-002", { priority: "should", acceptanceCriteria: ["x"] })] }));
+    assert.equal(r.evaluation!.status, "warning");
+  });
+  test("unknown (no finding, no score penalty) when no requirement in the blueprint has criteria — omission is indistinguishable from an uncaptured field", () => {
+    const r = run(acceptanceCriteriaCoverage, minimalBlueprint({ requirements: [req("REQ-001"), req("REQ-002"), req("REQ-003", { priority: "should" })] }));
+    assert.equal(r.evaluation!.status, "unknown");
+    assert.deepEqual(r.evaluation!.findings, []);
+    assert.match(r.evaluation!.rationale, /extractor/);
+    assert.deepEqual(r.evaluation!.evidenceRefs!.map((e) => e.entityId), ["REQ-001", "REQ-002"]);
+  });
   test("not-applicable without must requirements", () => assert.equal(status(run(acceptanceCriteriaCoverage, minimalBlueprint())), "not-applicable"));
+  test("rule version records the applicability change", () => assert.equal(acceptanceCriteriaCoverage.version, "1.0.1"));
 });
 
 describe("Q-TR-003 reference integrity", () => {
@@ -87,11 +109,23 @@ describe("Q-TR-003 reference integrity", () => {
     const bp = minimalBlueprint({ requirements: [req("REQ-001")], integrations: integrationsSection([integration("INT-001", { evidenceRefs: [evidenceRef("requirement", "REQ-999")], relatedRequirementIds: ["REQ-998"] })]) });
     const r = run(referenceIntegrity, bp);
     assert.equal(r.evaluation!.status, "fail");
-    assert.deepEqual(r.evaluation!.findings.map((f) => f.subjectKey).sort(), ["requirement-REQ-998", "requirement-REQ-999"]);
+    assert.deepEqual(r.evaluation!.findings.map((f) => f.subjectKey).sort(), ["evidence-requirement-REQ-999", "related-requirement-ids-requirement-REQ-998"]);
   });
   test("dangling architecture reference (ai-tool) is detected", () => {
     const bp = minimalBlueprint({ ai: { implemented: true, agents: [agent("AIAGENT-001", { permissions: [{ id: "P", action: "read", appliesTo: [{ entityType: "ai-tool", entityId: "AITOOL-404" }], evidenceRefs: [] }] })], toolCatalog: [], artifacts: [], notes: [] } });
     assert.equal(run(referenceIntegrity, bp).evaluation!.status, "fail");
+  });
+  test("fail: a traceability link to a missing carried-type endpoint (e.g. REQ-404) is reported, not lost", () => {
+    const bp = minimalBlueprint({ requirements: [req("REQ-001")], processes: [{ id: "PROC-001" }], traceability: [{ fromId: "PROC-001", toId: "REQ-001", relationship: "addresses" }, { fromId: "PROC-001", toId: "REQ-404", relationship: "addresses" }, { fromId: "PROC-001", toId: "OUTCOME-9", relationship: "addresses" }] });
+    const r = run(referenceIntegrity, bp);
+    assert.equal(r.evaluation!.status, "fail");
+    assert.deepEqual(r.evaluation!.findings.map((f) => f.subjectKey), ["traceability-requirement-REQ-404"]);
+    assert.deepEqual(r.evaluation!.findings[0].evidenceRefs, [{ entityType: "requirement", entityId: "REQ-404" }]);
+  });
+  test("the same missing target seen through two channels yields two findings (nothing is silently merged)", () => {
+    const bp = minimalBlueprint({ requirements: [req("REQ-001")], traceability: [{ fromId: "REQ-001", toId: "REQ-404", relationship: "addresses" }], integrations: integrationsSection([integration("INT-001", { evidenceRefs: [evidenceRef("requirement", "REQ-404")] })]) });
+    const r = run(referenceIntegrity, bp);
+    assert.deepEqual(r.evaluation!.findings.map((f) => f.subjectKey).sort(), ["evidence-requirement-REQ-404", "traceability-requirement-REQ-404"]);
   });
   test("unknown when only unverifiable references exist; not-applicable when none", () => {
     const bp = minimalBlueprint({ integrations: integrationsSection([integration("INT-001", { evidenceRefs: [evidenceRef("outcome", "OUTCOME-001"), evidenceRef("integration", "INTNEED-001")] })]) });

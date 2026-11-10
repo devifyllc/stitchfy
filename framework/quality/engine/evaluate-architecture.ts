@@ -20,7 +20,7 @@ import { createDefaultRuleRegistry } from "../rules/index.js";
 import { buildEvidenceIndex, type EvidenceIndex } from "./evidence-index.js";
 import { RuleRegistry } from "./rule-registry.js";
 import { runRules } from "./rule-runner.js";
-import { computeDimensionResults, computeOverall, decideGate } from "./scoring.js";
+import { computeDimensionDetails, computeOverall, decideGate } from "./scoring.js";
 import { buildSummary } from "./recommendations.js";
 import { QualityEngineError } from "./quality-errors.js";
 import { ArchitectureQualityAssessmentSchema } from "../schemas/architecture-quality.schema.js";
@@ -53,9 +53,11 @@ export function evaluateArchitectureQuality(blueprint: Readonly<SolutionBlueprin
   const index = buildEvidenceIndex(blueprint);
   const { ruleResults, findings, recommendations } = runRules(registry.getAll(), { blueprint, index });
 
-  const dimensions = computeDimensionResults(ruleResults, policy);
-  const overall = computeOverall(dimensions, policy);
-  const gate = decideGate({ ruleResults, overallScore: overall.overallScore, evidenceCoverage: overall.evidenceCoverage, selectedCapabilityFailed: selectedCapabilityFailed(index) }, policy);
+  const details = computeDimensionDetails(ruleResults, policy);
+  const dimensions = details.map((d) => d.result);
+  const overall = computeOverall(details, policy);
+  // The gate decides on the UNROUNDED numbers; the persisted ones are display values (see scoring.ts).
+  const gate = decideGate({ ruleResults, overallScore: overall.exactScore, evidenceCoverage: overall.exactCoverage, selectedCapabilityFailed: selectedCapabilityFailed(index) }, policy);
 
   const assessment: ArchitectureQualityAssessment = {
     assessmentVersion: ASSESSMENT_VERSION,

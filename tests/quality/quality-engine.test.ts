@@ -11,7 +11,8 @@ import assert from "node:assert/strict";
 import { RuleRegistry, validateRuleDefinition } from "../../framework/quality/engine/rule-registry.js";
 import { runRules } from "../../framework/quality/engine/rule-runner.js";
 import { evaluateArchitectureQuality, withQualityAssessment } from "../../framework/quality/engine/evaluate-architecture.js";
-import { decideGate, computeDimensionResults, computeOverall } from "../../framework/quality/engine/scoring.js";
+import { decideGate, computeDimensionResults, computeDimensionDetails, computeOverall, floor4 } from "../../framework/quality/engine/scoring.js";
+import { subjectSlug } from "../../framework/quality/engine/rule-runner.js";
 import { buildEvidenceIndex } from "../../framework/quality/engine/evidence-index.js";
 import { QUALITY_POLICY_V1, validateQualityPolicy, type QualityPolicy } from "../../framework/quality/policies/quality-policy.v1.js";
 import { ArchitectureQualityAssessmentSchema } from "../../framework/quality/schemas/architecture-quality.schema.js";
@@ -19,7 +20,7 @@ import { QualityEngineError } from "../../framework/quality/engine/quality-error
 import { validateSolutionBlueprint } from "../../framework/schemas/solution-blueprint/solution-blueprint.schema.js";
 import type { ArchitectureQualityRule, FindingDraft, RuleEvaluation } from "../../framework/quality/engine/rule.types.js";
 import type { QualityDimensionId, QualityRuleStatus } from "../../framework/quality/schemas/architecture-quality.types.js";
-import { agent, capResult, evidenceRef, integration, integrationsSection, minimalBlueprint, planning, req } from "./quality-fixtures.js";
+import { agent, capResult, cloudSection, evidenceRef, integration, integrationsSection, minimalBlueprint, planning, req } from "./quality-fixtures.js";
 
 // ─── Stub-rule helpers ──────────────────────────────────────────────────────
 
@@ -96,14 +97,39 @@ describe("rule runner contract", () => {
     assert.throws(() => evaluateWith([wrap({ status: "fail", findings: [draft("A", "needs-human-review")] })]), /confirmed-deficiency/);
     assert.throws(() => evaluateWith([wrap({ status: "not-applicable" as never })]), /unsupported status/);
   });
-  test("duplicate findings for the same rule+subject are collapsed (idempotent, never double counted)", () => {
-    const dup: ArchitectureQualityRule = { ...stub("Q-XX-012", TR, "fail"), evaluate: () => ({ status: "fail", rationale: "r", findings: [draft("REQ-1"), draft("REQ-1"), draft("req 1")] }) };
+  test("an identical repeated finding for the same rule+subject is collapsed (idempotent, never double counted)", () => {
+    const dup: ArchitectureQualityRule = { ...stub("Q-XX-012", TR, "fail"), evaluate: () => ({ status: "fail", rationale: "r", findings: [draft("REQ-1"), draft("REQ-1")] }) };
     const a = evaluateWith([dup]);
     assert.equal(a.findings.length, 1);
     assert.equal(a.findings[0].id, "QF-Q-XX-012-REQ-1");
     assert.equal(a.recommendations.length, 1);
     assert.equal(a.recommendations[0].id, "QR-Q-XX-012-REQ-1");
     assert.equal(a.recommendations[0].findingId, a.findings[0].id);
+  });
+  test("distinct subject keys NEVER collapse into one id (REQ-1, 'REQ 1', 'req-1', 'REQ_1' stay four findings)", () => {
+    const keys = ["REQ-1", "REQ 1", "req-1", "REQ_1", "REQ/1", ""];
+    const many: ArchitectureQualityRule = { ...stub("Q-XX-013", TR, "fail"), evaluate: () => ({ status: "fail", rationale: "r", findings: keys.map((k) => draft(k)) }) };
+    const a = evaluateWith([many]);
+    assert.equal(a.findings.length, keys.length);
+    assert.equal(new Set(a.findings.map((f) => f.id)).size, keys.length);
+    assert.equal(new Set(a.recommendations.map((r) => r.id)).size, keys.length);
+    assert.ok(ArchitectureQualityAssessmentSchema.safeParse(a).success);
+  });
+  test("subjectSlug is injective over a mixed alphabet and leaves plain ids readable", () => {
+    assert.equal(subjectSlug("REQ-001"), "REQ-001");
+    assert.equal(subjectSlug("REQ 1"), "REQ_20_1");
+    assert.equal(subjectSlug("a_b"), "a_5F_b");
+    const alphabet = ["A", "a", "1", "-", "_", " ", ".", "/", "é"];
+    const seen = new Map<string, string>();
+    const gen = (n: number, prefix: string) => {
+      if (n === 0) { const slug = subjectSlug(prefix); assert.equal(seen.get(slug) ?? prefix, prefix, `collision on "${prefix}"`); seen.set(slug, prefix); return; }
+      for (const c of alphabet) gen(n - 1, prefix + c);
+    };
+    for (let n = 0; n <= 3; n++) gen(n, "");
+  });
+  test("two DIFFERENT findings for one subject is a rule bug and fails loudly instead of silently dropping one", () => {
+    const clash: ArchitectureQualityRule = { ...stub("Q-XX-014", TR, "fail"), evaluate: () => ({ status: "fail", rationale: "r", findings: [draft("REQ-1"), { ...draft("REQ-1"), title: "A different problem" }] }) };
+    assert.throws(() => evaluateWith([clash]), (e: unknown) => e instanceof QualityEngineError && e.code === "invalid-rule-output" && /Q-XX-014/.test(e.message) && /REQ-1/.test(e.message));
   });
   test("findings and recommendations are ordered critical → major → minor → informational, then by id", () => {
     const sev = (id: string, severity: FindingDraft["severity"]): ArchitectureQualityRule => ({
@@ -250,11 +276,61 @@ describe("quality gate", () => {
     assert.equal(a.ruleResults.find((r) => r.ruleId === "Q-AC-001")!.status, "fail");
     assert.ok(a.gateReasons.some((r) => /failed to execute/.test(r)));
   });
-  test("a failed capability that was NOT selected does not block via precedence 1", () => {
-    const bp = minimalBlueprint({ planning: planning(["cloud"]), capabilities: [capResult("cloud"), capResult("integrations", "failed")] });
-    const failedNotSelected = decideGate({ ruleResults: [], overallScore: 100, evidenceCoverage: 1, selectedCapabilityFailed: false }, QUALITY_POLICY_V1);
-    assert.equal(failedNotSelected.status, "pass");
-    assert.ok(evaluateArchitectureQuality(bp));
+  test("a failed capability that was NOT selected does not trigger precedence 1 (but a selected one does)", () => {
+    const notSelected = evaluateArchitectureQuality(minimalBlueprint({ planning: planning(["cloud"]), capabilities: [capResult("cloud"), capResult("integrations", "failed", { error: "x" })], architecture: cloudSection() }));
+    assert.ok(!notSelected.gateReasons.some((r) => /failed to execute/.test(r)), notSelected.gateReasons.join("|"));
+    assert.equal(notSelected.ruleResults.find((r) => r.ruleId === "Q-AC-001")!.status, "pass");
+    const selected = evaluateArchitectureQuality(minimalBlueprint({ planning: planning(["cloud", "integrations"]), capabilities: [capResult("cloud"), capResult("integrations", "failed", { error: "x" })], architecture: cloudSection() }));
+    assert.equal(selected.gateStatus, "blocked");
+    assert.ok(selected.gateReasons.some((r) => /failed to execute/.test(r)));
+  });
+});
+
+// ─── Threshold decisions use unrounded values ───────────────────────────────
+
+describe("unrounded threshold decisions", () => {
+  test("floor4 truncates and never rounds up across a threshold", () => {
+    assert.equal(floor4(0.74996), 0.7499);
+    assert.equal(floor4(0.75), 0.75);
+    assert.equal(floor4(0.7499999999999999), 0.75); // float noise only
+    assert.equal(floor4(0.99999), 0.9999);
+  });
+  test("coverage 74.996% would round to 75.00% but is insufficient: no score, stored coverage 0.7499", () => {
+    const a = evaluateWith([stub("Q-XX-600", TR, "pass", 74996), stub("Q-XX-601", TR, "unknown", 25004)]);
+    assert.equal(a.evidenceCoverage, 0.7499);
+    assert.equal(a.overallScore, null);
+    assert.equal(a.gateStatus, "insufficient-evidence");
+    assert.match(a.gateReasons[0], /74\.9%/);
+  });
+  test("coverage 75.004% is sufficient; stored coverage 0.75", () => {
+    const a = evaluateWith([stub("Q-XX-602", TR, "pass", 75004), stub("Q-XX-603", TR, "unknown", 24996)]);
+    assert.equal(a.evidenceCoverage, 0.75);
+    assert.notEqual(a.overallScore, null);
+  });
+  test("a stored coverage of 0.75 always implies the exact coverage met the minimum", () => {
+    for (const unknownWeight of [24999, 25000, 25001]) {
+      const a = evaluateWith([stub("Q-XX-604", TR, "pass", 100000 - unknownWeight), stub("Q-XX-605", TR, "unknown", unknownWeight)]);
+      if (a.evidenceCoverage !== null && a.evidenceCoverage >= 0.75) assert.notEqual(a.overallScore, null, `unknown weight ${unknownWeight}`);
+      else assert.equal(a.overallScore, null);
+    }
+  });
+  test("score 59.996 is blocked even though it displays as 60 (the blocked threshold uses the unrounded score)", () => {
+    const a = evaluateWith([stub("Q-XX-610", TR, "pass", 59996), stub("Q-XX-611", TR, "fail", 40004, "major")]);
+    assert.equal(a.overallScore, 60);
+    assert.equal(a.gateStatus, "blocked");
+    assert.match(a.gateReasons[0], /59\.996\d* \(unrounded\)/);
+  });
+  test("score 84.996 needs review even though it displays as 85; exactly 85 with all rules passing is pass", () => {
+    const a = evaluateWith([stub("Q-XX-620", TR, "pass", 84996), stub("Q-XX-621", TR, "fail", 15004, "major")]);
+    assert.equal(a.overallScore, 85);
+    assert.equal(a.gateStatus, "needs-review");
+    assert.match(a.gateReasons.join(" "), /\(unrounded\)/);
+  });
+  test("overall score is derived from unrounded dimension scores (no compounding of display rounding)", () => {
+    // TR 66.666…, AC 100 → exact (66.6667×25 + 100×25)/50 = 83.3333; from rounded 66.67 it would be 83.335 → 83.34
+    const a = evaluateWith([stub("Q-XX-630", TR, "pass", 2), stub("Q-XX-631", TR, "fail", 1, "major"), stub("Q-XX-632", AC, "pass", 1)]);
+    assert.equal(a.dimensions.find((d) => d.dimension === TR)!.score, 66.67);
+    assert.equal(a.overallScore, 83.33);
   });
 });
 
@@ -293,7 +369,7 @@ describe("computeDimensionResults / computeOverall", () => {
     const dims = computeDimensionResults([], QUALITY_POLICY_V1);
     assert.equal(dims.length, 5);
     assert.ok(dims.every((d) => d.status === "not-applicable" && d.score === null && d.evidenceCoverage === null));
-    assert.deepEqual(computeOverall(dims, QUALITY_POLICY_V1), { overallScore: null, evidenceCoverage: null, anyApplicable: false });
+    assert.deepEqual(computeOverall(computeDimensionDetails([], QUALITY_POLICY_V1), QUALITY_POLICY_V1), { overallScore: null, evidenceCoverage: null, exactScore: null, exactCoverage: null, anyApplicable: false });
   });
   test("mixed assessable/unknown rules: score over assessable weight, coverage = assessable/applicable", () => {
     const dims = computeDimensionResults([rr("A", TR, "pass", 3), rr("B", TR, "unknown", 1), rr("C", TR, "not-applicable", 5)], QUALITY_POLICY_V1);
@@ -399,6 +475,83 @@ describe("EvidenceIndex", () => {
     const before = JSON.stringify(input);
     buildEvidenceIndex(input);
     assert.equal(JSON.stringify(input), before);
+  });
+});
+
+describe("EvidenceIndex — traceability endpoints (finding 1)", () => {
+  const link = (fromId: string, toId: string) => ({ fromId, toId, relationship: "addresses" });
+  const refs = (bp: ReturnType<typeof minimalBlueprint>) => buildEvidenceIndex(bp).references.filter((r) => r.channel === "traceability");
+
+  test("a missing endpoint of a CARRIED type (REQ-/PROC-/ACTOR-/SYS-/CONSTR-/BR-/GAP-) is dangling", () => {
+    const bp = minimalBlueprint({ requirements: [req("REQ-001")], processes: [{ id: "PROC-001" }], traceability: [link("REQ-404", "PROC-001"), link("PROC-001", "SYS-404"), link("ACTOR-9", "BR-9"), link("CONSTR-1", "GAP-7")] });
+    const dangling = refs(bp).filter((r) => r.resolution === "dangling").map((r) => `${r.entityType}:${r.entityId}`).sort();
+    assert.deepEqual(dangling, ["actor:ACTOR-9", "business-rule:BR-9", "constraint:CONSTR-1", "information-gap:GAP-7", "requirement:REQ-404", "system:SYS-404"]);
+  });
+  test("a missing endpoint of an UNCARRIED type (goal, pain point, outcome, data entity, ...) stays unverifiable", () => {
+    const bp = minimalBlueprint({ requirements: [req("REQ-001")], traceability: [link("REQ-001", "OUTCOME-001"), link("REQ-001", "PP-003"), link("GOAL-001", "DATA-002"), link("REQ-001", "free-text-id")] });
+    const rs = refs(bp);
+    assert.deepEqual(rs.filter((r) => r.resolution === "unverifiable").map((r) => r.entityId), ["OUTCOME-001", "PP-003", "GOAL-001", "DATA-002", "free-text-id"]);
+    assert.equal(rs.filter((r) => r.resolution === "dangling").length, 0);
+  });
+  test("existing endpoints resolve; an id with a carried prefix but a malformed shape is unverifiable, not dangling", () => {
+    const bp = minimalBlueprint({ requirements: [req("REQ-001")], processes: [{ id: "PROC-001" }], traceability: [link("REQ-001", "PROC-001"), link("REQ-abc", "req-1")] });
+    const rs = refs(bp);
+    assert.deepEqual(rs.map((r) => r.resolution), ["resolved", "resolved", "unverifiable", "unverifiable"]);
+  });
+});
+
+describe("EvidenceIndex — risk records are not architecture coverage (finding 2)", () => {
+  const riskCiting = (id: string) => ({ id: "RISK-001", category: "security", description: "d", evidenceRefs: [evidenceRef("requirement", id)], relatedArchitectureRefs: [] });
+  test("requirement references inside top-level, security and modernization risk records are integrity-checked but create no coverage link", () => {
+    const bp = minimalBlueprint({
+      requirements: [req("REQ-001"), req("REQ-002"), req("REQ-003")],
+      risks: [riskCiting("REQ-001")],
+      security: { risks: [riskCiting("REQ-002")], requirements: [] },
+      modernization: { architecture: { risks: [riskCiting("REQ-003")] } },
+    });
+    const idx = buildEvidenceIndex(bp);
+    for (const id of ["REQ-001", "REQ-002", "REQ-003"]) assert.deepEqual(idx.requirementLinks(id), [], `${id} must not be covered by a risk`);
+    const riskRefs = idx.references.filter((r) => r.inRiskRecord);
+    assert.equal(riskRefs.length, 3);
+    assert.ok(riskRefs.every((r) => r.resolution === "resolved"));
+  });
+  test("a dangling reference inside a risk record is still reported for integrity", () => {
+    const idx = buildEvidenceIndex(minimalBlueprint({ requirements: [req("REQ-001")], risks: [riskCiting("REQ-404")] }));
+    assert.equal(idx.danglingReferences.length, 1);
+    assert.equal(idx.danglingReferences[0].inRiskRecord, true);
+  });
+  test("a non-risk entity in the same section still counts (the exclusion is path-precise)", () => {
+    const idx = buildEvidenceIndex(minimalBlueprint({ requirements: [req("REQ-001")], security: { risks: [riskCiting("REQ-001")], requirements: [{ id: "SECREQ-1", evidenceRefs: [evidenceRef("requirement", "REQ-001")] }] } }));
+    assert.deepEqual(idx.requirementLinks("REQ-001").map((l) => l.path), ["security.requirements[0].evidenceRefs[0]"]);
+  });
+});
+
+describe("EvidenceIndex — quality reference resolution (finding 5)", () => {
+  const bp = () =>
+    minimalBlueprint({
+      planning: { generatedAt: "x", assessments: [{ capabilityId: "modernization" }], selectedCapabilities: ["cloud"], decisions: [{ capabilityId: "ai-agents" }], unresolvedGaps: [] },
+      capabilities: [capResult("cloud")],
+      security: { requirements: [{ id: "SECREQ-001" }], dataProtection: [{ id: "DATAPROT-001" }], risks: [{ id: "RISK-001" }] },
+      informationGaps: [{ id: "GAP-001" }],
+      integrations: integrationsSection([], { exports: [{ exporterId: "generic-rest-typescript", integrationId: "INT-001" }] }),
+      automation: { plan: { humanTouchpoints: [{ id: "TOUCHPOINT-001" }] }, workflows: [{ id: "WF-001", approvals: [{ id: "APPROVAL-001" }], steps: [] }] },
+      governance: { humanOversight: [{ id: "GOVCTRL-001" }] },
+      modernization: { architecture: { profiles: [{ id: "MODPROFILE-001" }], migrationCandidates: [{ id: "CANDIDATE-001" }], risks: [] } },
+    });
+  test("resolves real entities and flags absent ones, per kind", () => {
+    const idx = buildEvidenceIndex(bp());
+    const cases: Array<[Parameters<typeof idx.resolveQualityRef>[0], string, string]> = [
+      ["capability", "cloud", "resolved"], ["capability", "modernization", "resolved"], ["capability", "ai-agents", "resolved"], ["capability", "nope", "dangling"],
+      ["security-requirement", "SECREQ-001", "resolved"], ["security-requirement", "SECREQ-9", "dangling"],
+      ["data-protection", "DATAPROT-001", "resolved"], ["risk", "RISK-001", "resolved"], ["risk", "RISK-9", "dangling"],
+      ["information-gap", "GAP-001", "resolved"], ["information-gap", "GAP-9", "dangling"],
+      ["integration-export", "generic-rest-typescript-INT-001", "resolved"], ["integration-export", "generic-rest-typescript-INT-9", "dangling"],
+      ["workflow-approval", "TOUCHPOINT-001", "resolved"], ["workflow-approval", "APPROVAL-001", "resolved"], ["workflow-approval", "TOUCHPOINT-9", "dangling"],
+      ["governance-control", "GOVCTRL-001", "resolved"], ["modernization-candidate", "CANDIDATE-001", "resolved"], ["modernization-candidate", "MODPROFILE-001", "resolved"], ["modernization-candidate", "X", "dangling"],
+      ["telemetry-requirement", "TELREQ-1", "dangling"], ["resilience-requirement", "RESILIENCE-1", "dangling"],
+      ["traceability-link", "anything", "unverifiable"],
+    ];
+    for (const [kind, id, expected] of cases) assert.equal(idx.resolveQualityRef(kind, id), expected, `${kind}:${id}`);
   });
 });
 

@@ -51,9 +51,16 @@ export const normalizeArchitectureRefs = (refs: readonly ArchitectureReference[]
 export const normalizeQualityRefs = (refs: readonly QualityEntityReference[] = []) =>
   dedupeSorted(refs.map((r) => ({ ...r })), (r) => `${r.kind}\u0000${r.id}`);
 
-function subjectSlug(subjectKey: string): string {
-  const slug = subjectKey.toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  return slug.length > 0 ? slug : "GENERAL";
+/**
+ * Injective, case-preserving id fragment for a subject key: letters, digits and `-` pass through; every other
+ * character becomes `_<HEX>_` (so `_` itself is `_5F_`). Two distinct subject keys therefore can never map to
+ * the same finding id, and an escape can never be confused with literal text. An empty key becomes `_EMPTY_`.
+ */
+export function subjectSlug(subjectKey: string): string {
+  if (subjectKey.length === 0) return "_EMPTY_";
+  let out = "";
+  for (const ch of subjectKey) out += /[A-Za-z0-9-]/.test(ch) ? ch : `_${ch.codePointAt(0)!.toString(16).toUpperCase()}_`;
+  return out;
 }
 
 function assertFinite(ruleId: string, label: string, value: number) {
@@ -63,6 +70,7 @@ function assertFinite(ruleId: string, label: string, value: number) {
 export function runRules(rules: readonly ArchitectureQualityRule[], context: QualityContext): RuleRunOutput {
   const ruleResults: ArchitectureQualityRuleResult[] = [];
   const findingsById = new Map<string, ArchitectureQualityFinding>();
+  const draftsById = new Map<string, string>();
   const recommendationsById = new Map<string, ArchitectureQualityRecommendation>();
 
   for (const rule of rules) {
@@ -110,7 +118,17 @@ export function runRules(rules: readonly ArchitectureQualityRule[], context: Qua
     for (const draft of evaluation.findings as FindingDraft[]) {
       const slug = subjectSlug(draft.subjectKey);
       const id = `QF-${rule.id}-${slug}`;
-      if (findingsById.has(id)) continue; // duplicate finding for the same rule+subject: idempotent, never double-counted
+      // The same rule + identical subject + identical content is an idempotent repeat (never double-counted).
+      // The same subject with DIFFERENT content is a rule bug: failing loudly beats silently discarding a finding.
+      const fingerprint = JSON.stringify(draft);
+      const seen = draftsById.get(id);
+      if (seen !== undefined) {
+        if (seen !== fingerprint) {
+          throw new QualityEngineError("invalid-rule-output", `Rule ${rule.id} produced two different findings for subject "${draft.subjectKey}"; each subject may have only one finding.`);
+        }
+        continue;
+      }
+      draftsById.set(id, fingerprint);
 
       const severity = draft.severity ?? rule.severity;
       if (!QUALITY_SEVERITIES.includes(severity)) throw new QualityEngineError("invalid-rule-output", `Rule ${rule.id}: unknown finding severity "${String(severity)}".`);

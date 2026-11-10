@@ -7,7 +7,7 @@
  */
 
 import type { ArchitectureQualityRule, FindingDraft } from "../engine/rule.types.js";
-import { aggregateStatus, applicable, archRef, byId, listIds, notApplicable, passed, policyWeight, reqRef, unknownResult } from "./rule-helpers.js";
+import { aggregateStatus, applicable, archRef, byId, notApplicable, passed, policyWeight, reqRef, unknownResult } from "./rule-helpers.js";
 
 /** Q-OP-001 — operational requirements recognized by the observability capability need observability architecture. */
 export const observabilityCoverage: ArchitectureQualityRule = {
