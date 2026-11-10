@@ -16,9 +16,10 @@ import type { ReferenceSolutionDefinition } from "./reference-solutions.js";
 
 const REPO_ROOT = path.resolve(__dirname, "..", "..");
 
-export async function runReferenceScenario(def: ReferenceSolutionDefinition): Promise<SolutionContext> {
+/** `outputDirOverride` lets a test run the scenario into an isolated directory (default: output/reference/<id>). */
+export async function runReferenceScenario(def: ReferenceSolutionDefinition, outputDirOverride?: string): Promise<SolutionContext> {
   const inputPath = path.resolve(REPO_ROOT, def.input);
-  const outputDir = path.resolve(REPO_ROOT, "output", "reference", def.id);
+  const outputDir = outputDirOverride ? path.resolve(outputDirOverride) : path.resolve(REPO_ROOT, "output", "reference", def.id);
   const codebasePath = def.optionalCodebase ? path.resolve(REPO_ROOT, def.optionalCodebase.path) : undefined;
   const systemId = def.optionalCodebase?.systemId;
   return runSolutionPipeline(inputPath, outputDir, codebasePath, systemId, def.optionalExporter);

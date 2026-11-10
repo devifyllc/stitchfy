@@ -2,6 +2,23 @@
 
 All notable changes to Stitchfy are documented here. See `docs/releases/` for full, user-facing release notes and `docs/architecture/ROADMAP.md` for the detailed development history.
 
+## 2.3.0
+
+### Added
+
+- **Architecture Quality Engine** (`framework/quality/`): a deterministic, explainable evaluation of the completed Solution Blueprint — 17 rules across five dimensions (Requirements & Traceability, Architecture Completeness, Security & Governance, Operational Readiness, Implementation Readiness), a versioned scoring policy (`quality-policy.v1`), evidence coverage, a nullable 0–100 score, a four-state quality gate, findings and deterministic recommendations. No LLM and no API key.
+- Optional `quality` section on `SolutionBlueprint` (additive; blueprint schema version stays `1.0`).
+- Runs automatically at the end of `npm run solution`; a non-passing gate never changes that command's exit code.
+- `npm run quality:assess` — standalone, read-only assessment of an existing blueprint (`--blueprint`, `--output`, `--strict`; exit `0` / `1` / `2`).
+- `reports/architecture-quality.json`, `reports/architecture-quality.md`, and an **Architecture Quality** tab in `solution-report.html`.
+- Docs: `docs/architecture/ARCHITECTURE_QUALITY.md`, `docs/reference/QUALITY_RULES.md`, `docs/reference/QUALITY_SCORING.md`, `docs/architecture/decisions/ADR-005-architecture-quality-engine.md`, `docs/releases/2.3.0.md`.
+
+### Changed
+
+- The capability→blueprint-section map moved from a private constant in the solution orchestrator to `framework/core/registry/capability-sections.ts` (shared with the quality engine; behaviour unchanged).
+- README now describes Stitchfy as a "solution-engineering framework", fixing a baseline test that asserted this wording.
+- `runReferenceScenario()` (test support) accepts an optional output directory.
+
 ## 2.2.1
 
 ### Fixed

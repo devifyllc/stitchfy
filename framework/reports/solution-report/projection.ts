@@ -12,6 +12,7 @@ import { buildEntityIndex } from "./entity-index.js";
 import { buildCapabilityCards } from "./capability-view.js";
 import { buildBacklog } from "./backlog-view.js";
 import { pluralize } from "./format.js";
+import { buildQualityView } from "./quality-view.js";
 
 function metric(singularLabel: string, value: number): SummaryMetric | undefined {
   return value > 0 ? { label: pluralize(singularLabel, value), value } : undefined;
@@ -98,5 +99,6 @@ export function buildSolutionReportProjection(blueprint: SolutionBlueprint): Sol
     artifactGroups,
     entityIndex,
     unresolvedGapIds: blueprint.planning?.unresolvedGaps ?? [],
+    ...(blueprint.quality ? { quality: buildQualityView(blueprint.quality) } : {}),
   };
 }

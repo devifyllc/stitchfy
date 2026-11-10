@@ -21,6 +21,8 @@ import type {
 } from "./types.js";
 import { escHtml, slugify } from "./html-escape.js";
 import { STITCHFY_VERSION } from "../../core/version.js";
+import type { QualityReportView } from "./quality-view.js";
+import type { ArchitectureQualityFinding, ArchitectureQualityRecommendation, ArchitectureQualityRuleResult } from "../../quality/schemas/architecture-quality.types.js";
 
 // ─── Small shared helpers ───────────────────────────────────────────────────
 
@@ -339,6 +341,133 @@ ${rows}
 </div>`;
 }
 
+
+// ─── Architecture Quality view (renders the PERSISTED assessment only) ──────
+
+const QUALITY_TONE: Record<string, PillTone> = {
+  pass: "positive",
+  warning: "warning",
+  fail: "negative",
+  unknown: "neutral",
+  "not-applicable": "neutral",
+  "needs-review": "warning",
+  blocked: "negative",
+  "insufficient-evidence": "neutral",
+  scored: "positive",
+  "partially-evaluated": "warning",
+  "insufficiently-evaluated": "neutral",
+  critical: "negative",
+  major: "negative",
+  minor: "warning",
+  informational: "info",
+};
+
+function qpill(value: string): string {
+  return pill(value, QUALITY_TONE[value] ?? "neutral");
+}
+
+function refChips(
+  evidence: ReadonlyArray<{ entityType: string; entityId: string }>,
+  architecture: ReadonlyArray<{ entityType: string; entityId: string }>,
+  quality: ReadonlyArray<{ kind: string; id: string }>,
+  entityIndex: Record<string, EntityIndexEntry>,
+  anchorable: Set<string>
+): string {
+  const chip = (label: string, id: string) =>
+    anchorable.has(id)
+      ? `<a class="chip" href="#${anchorId(id)}" title="${escHtml(label)}"><code>${escHtml(id)}</code></a>`
+      : `<span class="chip chip-static" title="${escHtml(entityIndex[id]?.label ?? label)}"><code>${escHtml(id)}</code></span>`;
+  const items = [
+    ...evidence.map((r) => chip(`evidence: ${r.entityType}`, r.entityId)),
+    ...architecture.map((r) => chip(`architecture: ${r.entityType}`, r.entityId)),
+    ...quality.map((r) => chip(`${r.kind}`, r.id)),
+  ];
+  return items.length > 0 ? `<span class="chip-list">${items.join(" ")}</span>` : `<span class="dash">—</span>`;
+}
+
+function renderQualityFinding(f: ArchitectureQualityFinding, index: Record<string, EntityIndexEntry>, anchorable: Set<string>): string {
+  return `<li class="q-finding" id="finding-${escHtml(slugify(f.id))}">
+    <div class="q-finding-head"><code>${escHtml(f.id)}</code> ${qpill(f.severity)} ${pill(f.classification === "confirmed-deficiency" ? "confirmed deficiency" : "needs human review", f.classification === "confirmed-deficiency" ? "negative" : "warning")}${f.requiresHumanReview ? ` ${pill("human review required", "info")}` : ""}</div>
+    <strong>${escHtml(f.title)}</strong>
+    <p>${escHtml(f.description)}</p>
+    <dl class="q-dl">
+      <div><dt>Recommended action</dt><dd>${escHtml(f.recommendation)}</dd></div>
+      <div><dt>Resolved when</dt><dd>${escHtml(f.verification)}</dd></div>
+      <div><dt>Supporting references</dt><dd>${refChips(f.evidenceRefs, f.architectureRefs, f.qualityRefs, index, anchorable)}</dd></div>
+    </dl>
+  </li>`;
+}
+
+function renderQualityRuleRows(rules: ArchitectureQualityRuleResult[]): string {
+  if (rules.length === 0) return `<p class="empty-note">None.</p>`;
+  return `<div class="table-wrap"><table>
+    <thead><tr><th scope="col">Rule</th><th scope="col">Status</th><th scope="col">Severity</th><th scope="col">Weight</th><th scope="col">Rationale</th></tr></thead>
+    <tbody>${rules
+      .map(
+        (r) =>
+          `<tr><td><code>${escHtml(r.ruleId)}</code> ${escHtml(r.ruleName)}</td><td>${qpill(r.status)}</td><td>${qpill(r.severity)}</td><td>${r.weight}</td><td>${escHtml(r.rationale)}</td></tr>`
+      )
+      .join("")}</tbody></table></div>`;
+}
+
+function renderQualityRecommendation(r: ArchitectureQualityRecommendation): string {
+  return `<li><code>${escHtml(r.id)}</code> ${qpill(r.severity)} <strong>${escHtml(r.title)}</strong>
+    <div>${escHtml(r.action)}</div>
+    <div class="q-muted">Why: ${escHtml(r.justification)} · Verify: ${escHtml(r.verification)}${r.requiresHumanReview ? " · Human review required" : ""}</div></li>`;
+}
+
+function renderQualityPanel(view: QualityReportView, entityIndex: Record<string, EntityIndexEntry>, anchorable: Set<string>): string {
+  const a = view.assessment;
+  const pct = (x: number | null) => (x === null ? "n/a" : `${(x * 100).toFixed(1)}%`);
+  const scoreText = a.overallScore === null ? "Not available" : `${a.overallScore} / 100`;
+
+  const dimensionRows = a.dimensions
+    .map(
+      (d) =>
+        `<tr><td>${escHtml(d.name)}</td><td>${qpill(d.status)}</td><td>${d.score === null ? `<span class="dash">—</span>` : d.score}</td><td>${pct(d.evidenceCoverage)}</td><td>${(d.policyWeight * 100).toFixed(0)}%</td><td>${escHtml(d.explanation)}</td></tr>`
+    )
+    .join("");
+
+  const priority = view.priorityFindings.length > 0 ? `<ul class="q-findings">${view.priorityFindings.map((f) => renderQualityFinding(f, entityIndex, anchorable)).join("")}</ul>` : `<p class="empty-note">No critical or major findings.</p>`;
+  const others = view.otherFindings.length > 0 ? `<details class="appendix"><summary>Minor and informational findings (${view.otherFindings.length})</summary><ul class="q-findings">${view.otherFindings.map((f) => renderQualityFinding(f, entityIndex, anchorable)).join("")}</ul></details>` : "";
+
+  return `
+<div class="q-overview">
+  <div class="stat-tile"><span class="stat-value">${escHtml(scoreText)}</span><span class="stat-label">Quality score</span></div>
+  <div class="stat-tile"><span class="stat-value">${pct(a.evidenceCoverage)}</span><span class="stat-label">Evidence coverage</span></div>
+  <div class="stat-tile"><span class="stat-value">${qpill(a.gateStatus)}</span><span class="stat-label">Quality gate</span></div>
+  <div class="stat-tile"><span class="stat-value">${escHtml(a.policyVersion)}</span><span class="stat-label">Scoring policy</span></div>
+</div>
+<div class="card-block"><h4>What this means</h4>
+  <ul>${a.summary.statements.map((s) => `<li>${escHtml(s)}</li>`).join("")}</ul>
+  <h4>Why this gate status</h4>
+  <ul>${a.gateReasons.map((s) => `<li>${escHtml(s)}</li>`).join("")}</ul>
+  <p class="q-muted">The score describes the completeness and consistency of a proposed architecture specification. A <code>pass</code> gate is not an approval to deploy.</p>
+</div>
+
+<h3>Dimensions</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th scope="col">Dimension</th><th scope="col">Status</th><th scope="col">Score</th><th scope="col">Evidence coverage</th><th scope="col">Policy weight</th><th scope="col">Notes</th></tr></thead>
+  <tbody>${dimensionRows}</tbody>
+</table></div>
+
+<h3>Critical and major findings</h3>
+${priority}
+${others}
+
+<h3>Prioritized recommendations</h3>
+${view.topRecommendations.length > 0 ? `<ol class="q-recs">${view.topRecommendations.map(renderQualityRecommendation).join("")}</ol>` : `<p class="empty-note">No recommendations.</p>`}
+${view.recommendations.length > view.topRecommendations.length ? `<details class="appendix"><summary>All recommendations (${view.recommendations.length})</summary><ol class="q-recs">${view.recommendations.map(renderQualityRecommendation).join("")}</ol></details>` : ""}
+
+<h3>Rules that could not be evaluated (insufficient evidence)</h3>
+${renderQualityRuleRows(view.unknownRules)}
+<h3>Assessed rules</h3>
+${renderQualityRuleRows(view.assessedRules)}
+<details class="appendix"><summary>Rules that do not apply to this solution (${view.notApplicableRules.length})</summary>${renderQualityRuleRows(view.notApplicableRules)}</details>
+
+<details class="appendix"><summary>Limitations</summary><ul>${a.limitations.map((l) => `<li>${escHtml(l)}</li>`).join("")}</ul></details>`;
+}
+
 // ─── Artifacts / systems appendix ───────────────────────────────────────────
 
 function renderArtifacts(groups: ArtifactGroup[]): string {
@@ -579,11 +708,22 @@ td { padding: 0.5rem 0.7rem; border-top: 1px solid var(--border); vertical-align
 
 .empty-note { color: var(--text-muted); font-style: italic; }
 
+.q-overview { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+.q-muted { color: var(--text-muted); font-size: 0.8rem; }
+.q-findings { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.75rem; }
+.q-finding { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.9rem; }
+.q-finding p { margin: 0.3rem 0; }
+.q-finding-head { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 0.3rem; }
+.q-dl { display: grid; gap: 0.4rem; margin: 0.4rem 0 0; }
+.q-dl dt { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.q-dl dd { margin: 0; font-size: 0.85rem; }
+.q-recs { padding-left: 1.2rem; display: grid; gap: 0.6rem; }
+
 .report-footer { text-align: center; padding: 2rem; font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: 2rem; }
 
 @media print {
   .backlog-toolbar, .tabs { display: none; }
-  #panel-capabilities[hidden], #panel-backlog[hidden] { display: block !important; }
+  #panel-capabilities[hidden], #panel-backlog[hidden], #panel-quality[hidden] { display: block !important; }
   .capability-card, details { break-inside: avoid; }
   a { color: inherit; text-decoration: none; }
   body { background: #fff; color: #000; }
@@ -617,7 +757,10 @@ ${renderSummary(projection)}
 
 <div class="tabs" role="tablist" aria-label="Solution report views">
   <button type="button" role="tab" id="tab-capabilities" aria-selected="true" aria-controls="panel-capabilities">Capabilities</button>
-  <button type="button" role="tab" id="tab-backlog" aria-selected="false" aria-controls="panel-backlog">Implementation Backlog (${projection.backlog.length})</button>
+  <button type="button" role="tab" id="tab-backlog" aria-selected="false" aria-controls="panel-backlog">Implementation Backlog (${projection.backlog.length})</button>${
+    projection.quality ? `
+  <button type="button" role="tab" id="tab-quality" aria-selected="false" aria-controls="panel-quality">Architecture Quality</button>` : ""
+  }
 </div>
 
 <section id="panel-capabilities" role="tabpanel" aria-labelledby="tab-capabilities">
@@ -627,7 +770,16 @@ ${renderCapabilitiesPanel(projection, anchorable)}
 <section id="panel-backlog" role="tabpanel" aria-labelledby="tab-backlog" hidden>
 ${renderBacklogPanel(projection, anchorable)}
 </section>
-
+${
+  projection.quality
+    ? `
+<section id="panel-quality" role="tabpanel" aria-labelledby="tab-quality" hidden>
+<h2>Architecture Quality</h2>
+${renderQualityPanel(projection.quality, projection.entityIndex, anchorable)}
+</section>
+`
+    : ""
+}
 ${renderArtifacts(projection.artifactGroups)}
 ${systemsAppendix.html}
 </main>

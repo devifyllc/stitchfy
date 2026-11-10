@@ -5,7 +5,8 @@
  *     → Solution Architect (draft blueprint)
  *     → Capability Registry (plan → execute → validate per capability)
  *     → Risk Assessment
- *     → Validation → business-context.json + solution-blueprint.v1.json
+ *     → Structural validation → Architecture Quality Assessment (v2.3.0, optional `quality` section)
+ *     → business-context.json + solution-blueprint.v1.json + reports
  *
  * This is entirely additive: framework/orchestrator/orchestrator.ts (the
  * existing project.md → website-blueprint.v1.json pipeline) is untouched.
@@ -43,6 +44,11 @@ import { buildCodebaseAnalysisArtifacts } from "../analysis/codebase/generators/
 import { generateModernizationExports } from "../capabilities/modernization/exporters/generate-modernization-exports.js";
 import type { ModernizationSection } from "../capabilities/modernization/schemas/modernization.types.js";
 import { STITCHFY_VERSION, SOLUTION_BLUEPRINT_SCHEMA_VERSION } from "../core/version.js";
+import { SINGLE_FIELD_SECTIONS } from "../core/registry/capability-sections.js";
+import { validateSolutionBlueprint } from "../schemas/solution-blueprint/solution-blueprint.schema.js";
+import { evaluateArchitectureQuality } from "../quality/engine/evaluate-architecture.js";
+import { writeQualityReports } from "../quality/reporting/write-quality-reports.js";
+import { SOLUTION_BLUEPRINT_FILENAME } from "../core/solution-blueprint-writer.js";
 
 const DIVIDER = "━".repeat(52);
 
@@ -58,17 +64,6 @@ function fail(message: string) {
   console.error(`  ✗  ${message}`);
 }
 
-// Single-field capability → SolutionBlueprint section lookup — a plain map,
-// not a switch, so adding a capability never means editing this function.
-const SINGLE_FIELD_MAP: Partial<Record<string, keyof SolutionBlueprint>> = {
-  "workflow-automation": "automation",
-  "ai-agents": "ai",
-  integrations: "integrations",
-  cloud: "architecture",
-  observability: "observability",
-  modernization: "modernization",
-};
-
 function mergeCapabilityOutput(blueprint: Partial<SolutionBlueprint>, result: CapabilityExecutionResult): void {
   if (result.status !== "executed" || result.output === undefined) return;
 
@@ -82,7 +77,7 @@ function mergeCapabilityOutput(blueprint: Partial<SolutionBlueprint>, result: Ca
 
   if (result.capabilityId === "website") return; // WebsiteBlueprint lives in its own output dir, not on SolutionBlueprint
 
-  const field = SINGLE_FIELD_MAP[result.capabilityId];
+  const field = SINGLE_FIELD_SECTIONS[result.capabilityId];
   if (field) {
     (blueprint as Record<string, unknown>)[field] = result.output;
   }
@@ -307,9 +302,35 @@ export async function runSolutionPipeline(
     ok(`${reportWrite.filePath}`);
   }
 
-  // ── Validation + write ───────────────────────────────────────────────────
+  // ── Validation + architecture quality + write ────────────────────────────
+  // Order (docs/architecture/ARCHITECTURE_QUALITY.md "Evaluation lifecycle"):
+  //   1. structural validation of the completed blueprint,
+  //   2. architecture quality assessment of that validated blueprint,
+  //   3. attach the assessment (optional `quality` section) and re-validate + persist,
+  //   4. generate every report from the PERSISTED blueprint.
+  // A quality finding or a `blocked` gate never fails this command — only
+  // generation / structural validation does. If the assessment itself cannot
+  // be computed, the blueprint is persisted WITHOUT a quality section (never
+  // with an invented pass) and a warning says so.
   context.stage = "validation";
-  const writeResult = writeSolutionBlueprintArtifact(context.solutionBlueprint, outputDir);
+  const structural = validateSolutionBlueprint(context.solutionBlueprint);
+  if (structural.ok) {
+    try {
+      const assessment = evaluateArchitectureQuality(structural.blueprint);
+      context.solutionBlueprint.quality = assessment;
+    } catch (e) {
+      delete context.solutionBlueprint.quality;
+      warn(`Architecture quality assessment could not be computed: ${e instanceof Error ? e.message : String(e)} — blueprint written without a quality section.`);
+    }
+  }
+
+  let writeResult = writeSolutionBlueprintArtifact(context.solutionBlueprint, outputDir);
+  if (!writeResult.ok && context.solutionBlueprint.quality) {
+    // The structurally valid blueprint is the contract; a quality section that fails validation must not break it.
+    warn(`Quality section failed validation (${(writeResult.errors ?? []).length} error(s)) — retrying without it.`);
+    delete context.solutionBlueprint.quality;
+    writeResult = writeSolutionBlueprintArtifact(context.solutionBlueprint, outputDir);
+  }
   if (!writeResult.ok) {
     for (const err of writeResult.errors ?? []) fail(err);
     context.stage = "error";
@@ -321,11 +342,38 @@ export async function runSolutionPipeline(
   context.stage = "writing";
   ok(`${writeResult.filePath} (${writeResult.sizeKb} KB)`);
 
+  // Reports are projections of the PERSISTED blueprint, re-read from disk. Failing to render
+  // one never fails the pipeline: the canonical JSON contract above already succeeded.
+  let persisted: SolutionBlueprint = context.solutionBlueprint as SolutionBlueprint;
+  try {
+    const reread = validateSolutionBlueprint(JSON.parse(fs.readFileSync(path.join(outputDir, "blueprints", SOLUTION_BLUEPRINT_FILENAME), "utf-8")));
+    if (reread.ok) persisted = reread.blueprint;
+  } catch {
+    warn("Could not re-read the persisted blueprint; rendering reports from the in-memory copy.");
+  }
+
+  if (persisted.quality) {
+    const q = persisted.quality;
+    ok(
+      `Architecture quality: score ${q.overallScore === null ? "n/a" : `${q.overallScore}/100`}, evidence coverage ${q.evidenceCoverage === null ? "n/a" : `${(q.evidenceCoverage * 100).toFixed(1)}%`}, gate ${q.gateStatus} ` +
+        `(${q.findings.length} finding(s)) — a specification-quality signal, not a deployment approval`
+    );
+    const qualityWrite = writeQualityReports(
+      q,
+      { businessName: persisted.business.businessName, sourceFile: persisted.project.sourceFile, frameworkVersion: persisted.project.frameworkVersion, generatedAt: persisted.project.generatedAt },
+      path.join(outputDir, "reports")
+    );
+    if (qualityWrite.ok) {
+      ok(`${qualityWrite.jsonPath}`);
+      ok(`${qualityWrite.markdownPath}`);
+    } else {
+      warn(`Architecture quality report generation failed: ${qualityWrite.error}`);
+    }
+  }
+
   // Human-readable projection of the same blueprint (never a second source of
-  // truth — see docs/architecture/ARCHITECTURE.md "Solution Report"). Failing
-  // to render it never fails the pipeline: the canonical JSON contract above
-  // already succeeded.
-  const reportResult = writeSolutionReport(context.solutionBlueprint as SolutionBlueprint, outputDir);
+  // truth — see docs/architecture/ARCHITECTURE.md "Solution Report").
+  const reportResult = writeSolutionReport(persisted, outputDir);
   if (reportResult.ok) {
     ok(`${reportResult.filePath}`);
   } else {
