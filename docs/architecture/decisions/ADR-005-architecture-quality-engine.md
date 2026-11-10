@@ -53,4 +53,10 @@ A repository inspection of commit `6d9c06b` produced five findings, all fixed be
 4. **Coverage was rounded before the 75 % gate check.** Threshold decisions now use unrounded values (the same defect existed for the 60 / 85 score thresholds and is fixed too); stored coverage is truncated so it cannot overstate.
 5. **Quality references were not validated.** The pipeline test assertion `capIds.has(r.id) || r.id.length > 0` could never fail. The index now resolves `QualityEntityReference`s and the test asserts every evidence, architecture and quality reference of every canonical finding resolves.
 
+Versioning decision: the policy, rule set and finding-id format were still unpublished, so the amendments were **finalized under `quality-policy.v1` / assessment version `1.0`** rather than minting a new policy version. Results from the first 2.3.0 review build (61.67 / 71.46 / 86.81) are **provisional and superseded**. To keep comparisons honest, the rules whose behaviour changed after that build carry new rule versions (Q-TR-001, Q-TR-002, Q-TR-003, Q-SG-001 → `1.0.1`), the version table is locked by a contract test, and the assessment's `limitations` state that comparability requires matching policy version, rule versions and applicable rules. From the first published release on, any change to weights, thresholds or status values requires `quality-policy.v2`.
+
+Display safety: a displayed score or coverage must never contradict the gate. Boundary cases disclose the unrounded value in `gateReasons` and `summary.statements`, and coverage is shown with two decimals via one shared formatter (the earlier `toFixed(1)` would have printed a stored 0.7499 as "75.0%").
+
+Penalty safety: scoring depends only on each rule's single status. Repeated references to one missing target never multiply a penalty; findings stay per channel+target for fixability.
+
 Decided on review: **Q-TR-002** returns `unknown` when no requirement in the blueprint carries acceptance criteria (rule version 1.0.1; policy version unchanged). This lowers evidence coverage and changes two canonical scores (see `docs/releases/2.3.0.md`).

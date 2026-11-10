@@ -16,6 +16,8 @@ All notable changes to Stitchfy are documented here. See `docs/releases/` for fu
 ### Fixed (during 2.3.0 development)
 
 - Quality engine: traceability-link endpoints of a carried discovery type are now reported as dangling when missing; risk records no longer count as architecture coverage; finding ids can no longer collide; the 75 % coverage minimum and the 60 / 85 score thresholds are evaluated on unrounded values (stored coverage is truncated); every quality reference is validated against real entities in tests.
+- Reports disclose boundary cases: a displayed score of 60 with a `blocked` gate states the unrounded 59.996, and coverage is shown with two decimals (a stored 74.99 % is no longer printed as "75.0%"). Repeated references to one missing target cost a single rule failure.
+- Rules whose behaviour changed during development carry new rule versions (Q-TR-001, Q-TR-002, Q-TR-003, Q-SG-001 → 1.0.1); assessments are comparable only when policy version, all rule versions and applicable rules match. `quality-policy.v1` is finalized (it was unpublished); earlier review-build results are provisional.
 - Q-TR-002 (rule 1.0.1) reports `unknown` instead of warning when no requirement in the blueprint carries acceptance criteria.
 
 ### Changed

@@ -2,6 +2,8 @@
 
 Source of truth: [`framework/quality/policies/quality-policy.v1.ts`](../../framework/quality/policies/quality-policy.v1.ts). Published policies are immutable — a change to any weight, threshold or status value that alters evaluation semantics ships as a **new policy version**.
 
+> **Policy status.** `quality-policy.v1` had not been published when the review amendments in this release were made, so it was finalized under the same version. Results produced by the first 2.3.0 review build (appointment 61.67, order-platform 71.46, with 100 % coverage) are **provisional and superseded**; do not compare them with current results. See §8 for the comparability rule.
+
 > The score describes the completeness and consistency of a **proposed architecture specification**. It does not measure an implemented system. A high score never implies a solution is secure, compliant or production-ready, and a `pass` gate is not an approval to deploy.
 
 ## 1. Rule values
@@ -69,7 +71,9 @@ Every threshold decision — the 75 % coverage minimum, the 60 blocking score an
 | dimension / overall score | nearest 2 decimals | display |
 | dimension / overall evidence coverage | **truncated** to 4 decimals | a stored coverage can never look like it meets the minimum when the exact value does not (74.996 % is stored as `0.7499`, not `0.75`) |
 
-Consequences, all covered by tests: an exact score of 59.996 is `blocked` although it is stored as `60`; 84.996 is `needs-review` although stored as `85`. When rounding would make the stored score reach a threshold the exact value misses, `gateReasons` quotes the unrounded value (for example `59.9960 (unrounded)`). The only tolerance is 1e-9, which absorbs floating-point representation error and nothing else. Because the overall score is computed from unrounded dimension scores, it can differ by 0.01 from a hand calculation that starts from the stored (rounded) dimension scores.
+Consequences, all covered by tests: an exact score of 59.996 is `blocked` although it is stored as `60`; 84.996 is `needs-review` although stored as `85`. When rounding would make the stored score reach a threshold the exact value misses, the unrounded value is **disclosed in two persisted places that every report shows**: `gateReasons` (`Overall score 59.996 (unrounded; displayed as 60) is below the blocking threshold of 60.`) and `summary.statements` (`The displayed score 60 is rounded from an unrounded value of 59.996, which is below the blocking threshold of 60; the quality gate decides on the unrounded value.`). Nothing extra is printed when the displayed score is not misleading (for example exactly 60 or 85).
+
+Coverage ratios are displayed as a percentage with **two decimals** (`0.7499` → `74.99%`, never `75.0%`), because a stored 4-decimal ratio is shown exactly; the same formatter is used in the assessment text, the Markdown report, the HTML tab and the CLI. The only tolerance is 1e-9, which absorbs floating-point representation error and nothing else. Because the overall score is computed from unrounded dimension scores, it can differ by 0.01 from a hand calculation that starts from the stored (rounded) dimension scores.
 
 ## 6. Quality gate
 
@@ -104,7 +108,7 @@ Overall coverage = (0.25×0.8333 + 0.25 + 0.15 + 0.15) / 0.80 = 0.9479 (stored t
 
 ## 8. Interpretation and limitations
 
-- Scores are comparable between iterations only when `policyVersion` and the set of applicable rules are comparable.
+- **Comparability.** Two assessments are comparable only when **all three** match: the `policyVersion`, the `ruleVersion` of every rule (persisted in `ruleResults[].ruleVersion`), and the set of applicable rules (`not-applicable` results are persisted too). A change in any of them can move a score or gate with no change to the architecture. The assessment's own `limitations` say this. Rule versions in policy v1 as shipped: Q-TR-001, Q-TR-002, Q-TR-003 and Q-SG-001 are `1.0.1`; all other rules are `1.0.0` (locked by `tests/contracts/quality.contract.test.ts`). A rule change that alters outcomes bumps the rule version; a change to a weight, threshold or status value requires a new policy version.
 - Rules only evaluate conditions the blueprint's structured data can demonstrate; keyword-classified fields yield `needs-human-review`, never confirmed deficiencies.
 - `unknown` is not a pass: it lowers coverage and keeps the gate at `needs-review` or `insufficient-evidence`. A rule that is `unknown` because the *producer* cannot capture a field (Q-TR-002 on v2.2-generated blueprints) lowers coverage but does not lower the score.
 - The 85/60/75 thresholds are policy choices, not statistical results.

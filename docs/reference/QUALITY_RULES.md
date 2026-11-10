@@ -15,7 +15,7 @@ All findings carry: title, description, severity, classification, evidence / arc
 
 ## Requirements & Traceability (25%)
 
-### Q-TR-001 — Required requirement traceability · major · weight 3
+### Q-TR-001 — Required requirement traceability · major · weight 3 · rule version 1.0.1
 - **Applies when:** ≥ 1 must-have requirement exists.
 - **Input:** `requirements[]`, indexed references in the generated sections.
 - **pass:** every must-have requirement is traced. **fail:** none has any link (not even plan-only). **warning:** otherwise. **unknown:** must-have requirements exist but the blueprint has no generated architecture section.
@@ -30,12 +30,13 @@ All findings carry: title, description, severity, classification, evidence / arc
 - **pass:** all must-have requirements have ≥ 1 criterion. **warning:** at least one requirement in the blueprint shows criteria *can* be captured, yet a must-have requirement lacks them (one finding per requirement, confirmed). Never `fail` (non-critical deficiency).
 - **Why this decision:** v1.0.0 warned for every must-have requirement of every generated blueprint, penalizing the score for a producer limitation. The change alters scores and evidence coverage on the canonical scenarios (see QUALITY_SCORING.md), which is why the rule version was bumped; the policy version is unchanged because no weight, threshold or status value changed.
 
-### Q-TR-003 — Reference integrity · major · weight 2
+### Q-TR-003 — Reference integrity · major · weight 2 · rule version 1.0.1
 - **Applies when:** the blueprint contains ≥ 1 structured reference.
 - **Input:** the reference inventory of the EvidenceIndex (`EvidenceReference`, `ArchitectureReference`, `relatedRequirementIds`/`requirementIds`).
 - **pass:** ≥ 1 reference resolved, none dangling. **fail:** any dangling reference (one finding per unresolved target, listing up to 3 locations). **unknown:** references exist but all are unverifiable.
 - **Traceability-link endpoints** (`traceability[].fromId/toId`) are checked too. An endpoint found in a carried collection is resolved; one that is missing is **dangling** when its id prefix names a carried discovery type (`REQ-`, `PROC-`, `ACTOR-`, `SYS-`, `CONSTR-`, `BR-`, `GAP-` — the deterministic discovery id prefixes) and **unverifiable** otherwise (`PP-`, `GOAL-`, `OUTCOME-`, `DATA-`, malformed ids, ...). A missing `REQ-404` is therefore reported, never lost.
-- **Findings** are keyed by channel + type + id (`evidence-…`, `architecture-…`, `related-requirement-ids-…`, `traceability-…`), so the same missing target reached through two channels yields two findings.
+- **Findings** are keyed by channel + type + id (`evidence-…`, `architecture-…`, `related-requirement-ids-…`, `traceability-…`), so the same missing target reached through two channels yields two findings and each path can be fixed.
+- **No duplicate penalty.** The rule produces exactly one status. 1 or 500 references to one missing target, through one channel or four, cost the same single `fail`; score and gate depend only on the rule result, never on the number of findings or occurrences. The rationale reports occurrences and distinct targets separately ("50 dangling occurrence(s) of 1 distinct target(s)").
 - **Limitation:** references to goals, outcomes, pain points, data entities, AI-agent / deployment / modernization needs and discovery `integration` needs cannot be checked (the blueprint does not serialize those collections) and are counted as *unverifiable*, not as errors.
 
 ## Architecture Completeness (25%)
@@ -65,9 +66,9 @@ All findings carry: title, description, severity, classification, evidence / arc
 
 *A passing result means the specification documents a control. It never means the control exists, works, or satisfies a regulation or standard.*
 
-### Q-SG-001 — Security requirement coverage · major · weight 2
+### Q-SG-001 — Security requirement coverage · major · weight 2 · rule version 1.0.1
 - **Applies when:** an explicit requirement is typed `security`.
-- **pass:** each is referenced by an entity in `security` or `governance`. **warning:** otherwise (`needs-human-review`, keyword-typed). Never `fail`.
+- **pass:** each is referenced by an entity in `security` or `governance` (a risk record inside `security.risks` does not count). **warning:** otherwise (`needs-human-review`, keyword-typed). Never `fail`.
 
 ### Q-SG-002 — Sensitive-data protection · major · weight 3
 - **Applies when:** the blueprint explicitly marks data as sensitive: an integration data contract with sensitivity `confidential`/`restricted`, an integration with `security.containsSensitiveData = true`, or an AI agent memory with `containsSensitiveData = true`. Data classified `unknown` is **not** treated as sensitive.
@@ -119,6 +120,14 @@ All findings carry: title, description, severity, classification, evidence / arc
 - Exporter output is a proposal; `ready` does not mean the generated files were applied, compiled or tested.
 
 ---
+
+## Rule versions
+
+`Q-TR-001`, `Q-TR-002`, `Q-TR-003` and `Q-SG-001`: **1.0.1**. All other rules: **1.0.0**. Compare assessments only when policy version, every rule version and the applicable rule set match (see QUALITY_SCORING.md §8).
+
+## Known limitation — Q-SG-002
+
+The "protection exists but states no controls" check (classification and encryption unknown) is applied to data-contract subjects only. Integration `containsSensitiveData` flags and AI-agent memory are checked for the *presence* of a protection specification but not for the completeness of its stated controls. This is deliberate for 2.3.0 and documented rather than approximated.
 
 ## Deferred / not implemented
 

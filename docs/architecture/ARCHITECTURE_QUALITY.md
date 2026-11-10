@@ -133,7 +133,7 @@ There is intentionally **no dynamic loading or third-party plugin execution** in
 | `architecture-quality.md`, the HTML tab | Non-stable presentation |
 | Individual rule *outcomes* | Defined by the rule version + policy version; a change in semantics is a new rule version and, if it alters scores, a new policy version |
 
-Comparing two assessments is only meaningful when `policyVersion` and the set of applicable rules are comparable.
+Comparing two assessments is only meaningful when the `policyVersion`, **every rule's `ruleVersion`** and the set of applicable rules all match. Rule versions and `not-applicable` results are persisted for exactly this reason, and the assessment's `limitations` state it. All quality contracts (the `quality` section, `architecture-quality.json`, `quality:assess`) remain **CANDIDATE**; promotion to STABLE needs release experience and is not part of v2.3.0.
 
 ## Security and trust
 
