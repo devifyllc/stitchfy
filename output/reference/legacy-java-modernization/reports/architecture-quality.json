@@ -133,7 +133,7 @@
     },
     {
       "ruleId": "Q-TR-002",
-      "ruleVersion": "1.0.0",
+      "ruleVersion": "1.0.1",
       "ruleName": "Acceptance criteria coverage",
       "status": "not-applicable",
       "dimension": "requirements-traceability",
@@ -392,7 +392,7 @@
         }
       ],
       "findingIds": [
-        "QF-Q-IM-003-GENERIC-JAVA-REPLATFORM-CANDIDATE-001"
+        "QF-Q-IM-003-generic-java-replatform-CANDIDATE-001"
       ]
     }
   ],
@@ -436,7 +436,7 @@
       "requiresHumanReview": false
     },
     {
-      "id": "QF-Q-IM-003-GENERIC-JAVA-REPLATFORM-CANDIDATE-001",
+      "id": "QF-Q-IM-003-generic-java-replatform-CANDIDATE-001",
       "ruleId": "Q-IM-003",
       "title": "Exporter generic-java-replatform is needs-review for CANDIDATE-001",
       "description": "Exporter generic-java-replatform reports readiness \"needs-review\" for modernization-candidate CANDIDATE-001: Target runtime \"Apache Tomcat\" is explicit, but no target version is specified — version-dependent transformations will remain unresolved. | Dependency \"com.example:internal-fixture-lib\" has a locally-unresolvable version — preserved as unresolved, not exported as a concrete proposal.",
@@ -497,8 +497,8 @@
       "requiresHumanReview": false
     },
     {
-      "id": "QR-Q-IM-003-GENERIC-JAVA-REPLATFORM-CANDIDATE-001",
-      "findingId": "QF-Q-IM-003-GENERIC-JAVA-REPLATFORM-CANDIDATE-001",
+      "id": "QR-Q-IM-003-generic-java-replatform-CANDIDATE-001",
+      "findingId": "QF-Q-IM-003-generic-java-replatform-CANDIDATE-001",
       "ruleId": "Q-IM-003",
       "title": "Resolve the readiness issues of exporter generic-java-replatform",
       "issue": "Exporter generic-java-replatform is needs-review for CANDIDATE-001",

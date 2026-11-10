@@ -287,13 +287,13 @@
       "id": "APPROVAL-001",
       "stepId": "STEP-007",
       "approval": {
-        "id": "approval-1794285153542-fbycsv",
+        "id": "approval-1794315020638-3v75i3",
         "approvalRequired": true,
         "approverRole": "Front-desk employee",
         "reason": "Every conflicting request is reviewed and approved by a front-desk employee before confirmation",
         "riskLevel": "medium",
         "decision": "pending",
-        "timestamp": "2026-11-10T04:32:33.542Z"
+        "timestamp": "2026-11-10T12:50:20.638Z"
       },
       "evidenceRefs": [
         {
@@ -307,13 +307,13 @@
       "id": "APPROVAL-002",
       "stepId": "STEP-010",
       "approval": {
-        "id": "approval-1794285153542-2m2h7g",
+        "id": "approval-1794315020638-b181q5",
         "approvalRequired": true,
         "approverRole": "Front-desk employee",
         "reason": "Conflicting appointment requests must always be routed to a front-desk employee for approval before confirmation.",
         "riskLevel": "medium",
         "decision": "pending",
-        "timestamp": "2026-11-10T04:32:33.542Z"
+        "timestamp": "2026-11-10T12:50:20.638Z"
       },
       "evidenceRefs": [
         {

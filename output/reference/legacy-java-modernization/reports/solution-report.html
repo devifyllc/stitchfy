@@ -162,7 +162,7 @@ td { padding: 0.5rem 0.7rem; border-top: 1px solid var(--border); vertical-align
     <div><dt>Source</dt><dd><code>legacy-java-modernization.md</code></dd></div>
     <div><dt>Framework</dt><dd>Stitchfy v2.3.0</dd></div>
     <div><dt>Blueprint schema</dt><dd>v1.0</dd></div>
-    <div><dt>Generated</dt><dd>Nov 9, 2026, 11:32 PM</dd></div>
+    <div><dt>Generated</dt><dd>Nov 10, 2026, 7:50 AM</dd></div>
   </dl>
   <p class="goal-summary">The Order Portal runs on a supported, maintainable application-server platform</p>
 </header>
@@ -2084,8 +2084,8 @@ td { padding: 0.5rem 0.7rem; border-top: 1px solid var(--border); vertical-align
       <div><dt>Supporting references</dt><dd><span class="chip-list"><a class="chip" href="#entity-INT-002" title="architecture: integration"><code>INT-002</code></a></span></dd></div>
     </dl>
   </li></ul>
-<details class="appendix"><summary>Minor and informational findings (1)</summary><ul class="q-findings"><li class="q-finding" id="finding-QF-Q-IM-003-GENERIC-JAVA-REPLATFORM-CANDIDATE-001">
-    <div class="q-finding-head"><code>QF-Q-IM-003-GENERIC-JAVA-REPLATFORM-CANDIDATE-001</code> <span class="pill pill-warning">minor</span> <span class="pill pill-warning">needs human review</span> <span class="pill pill-info">human review required</span></div>
+<details class="appendix"><summary>Minor and informational findings (1)</summary><ul class="q-findings"><li class="q-finding" id="finding-QF-Q-IM-003-generic-java-replatform-CANDIDATE-001">
+    <div class="q-finding-head"><code>QF-Q-IM-003-generic-java-replatform-CANDIDATE-001</code> <span class="pill pill-warning">minor</span> <span class="pill pill-warning">needs human review</span> <span class="pill pill-info">human review required</span></div>
     <strong>Exporter generic-java-replatform is needs-review for CANDIDATE-001</strong>
     <p>Exporter generic-java-replatform reports readiness &quot;needs-review&quot; for modernization-candidate CANDIDATE-001: Target runtime &quot;Apache Tomcat&quot; is explicit, but no target version is specified — version-dependent transformations will remain unresolved. | Dependency &quot;com.example:internal-fixture-lib&quot; has a locally-unresolvable version — preserved as unresolved, not exported as a concrete proposal.</p>
     <dl class="q-dl">
@@ -2105,7 +2105,7 @@ td { padding: 0.5rem 0.7rem; border-top: 1px solid var(--border); vertical-align
     <div>Obtain the missing operations and data contracts for INT-001 (operations, request/response payloads) from the system owner and add them to the integration requirements.</div>
     <div class="q-muted">Why: An integration without operations or data contracts gives a developer nothing to implement. · Verify: Integration INT-001 defines at least one operation and one data contract.</div></li><li><code>QR-Q-IM-001-INT-002</code> <span class="pill pill-negative">major</span> <strong>Specify the contract of integration INT-002</strong>
     <div>Obtain the missing operations and data contracts for INT-002 (operations, request/response payloads) from the system owner and add them to the integration requirements.</div>
-    <div class="q-muted">Why: An integration without operations or data contracts gives a developer nothing to implement. · Verify: Integration INT-002 defines at least one operation and one data contract.</div></li><li><code>QR-Q-IM-003-GENERIC-JAVA-REPLATFORM-CANDIDATE-001</code> <span class="pill pill-warning">minor</span> <strong>Resolve the readiness issues of exporter generic-java-replatform</strong>
+    <div class="q-muted">Why: An integration without operations or data contracts gives a developer nothing to implement. · Verify: Integration INT-002 defines at least one operation and one data contract.</div></li><li><code>QR-Q-IM-003-generic-java-replatform-CANDIDATE-001</code> <span class="pill pill-warning">minor</span> <strong>Resolve the readiness issues of exporter generic-java-replatform</strong>
     <div>Address the readiness reasons for CANDIDATE-001 (missing contracts, open gaps, unresolved conflicts) and regenerate the export; review the proposed files before use.</div>
     <div class="q-muted">Why: Exporter output is a proposal; a blocked or review-required readiness means it cannot be used as an implementation starting point yet. · Verify: Exporter generic-java-replatform reports readiness &quot;ready&quot; for CANDIDATE-001, or a human has reviewed and accepted the remaining reasons. · Human review required</div></li></ol></details>
 

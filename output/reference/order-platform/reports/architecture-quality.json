@@ -1,11 +1,11 @@
 {
   "assessmentVersion": "1.0",
   "policyVersion": "quality-policy.v1",
-  "overallScore": 71.46,
-  "evidenceCoverage": 1,
+  "overallScore": 72.5,
+  "evidenceCoverage": 0.9479,
   "gateStatus": "needs-review",
   "gateReasons": [
-    "Overall score 71.46 is below the pass threshold of 85.",
+    "Overall score 72.5 is below the pass threshold of 85.",
     "6 applicable rule(s) reported warning, failure or unknown: Q-IM-001, Q-OP-001, Q-OP-002, Q-OP-003, Q-TR-001, Q-TR-002."
   ],
   "dimensions": [
@@ -13,14 +13,14 @@
       "dimension": "requirements-traceability",
       "name": "Requirements & Traceability",
       "policyWeight": 0.25,
-      "status": "scored",
-      "score": 66.67,
-      "evidenceCoverage": 1,
+      "status": "partially-evaluated",
+      "score": 70,
+      "evidenceCoverage": 0.8333,
       "ruleCounts": {
         "pass": 1,
-        "warning": 2,
+        "warning": 1,
         "fail": 0,
-        "unknown": 0,
+        "unknown": 1,
         "notApplicable": 0
       },
       "ruleIds": [
@@ -28,7 +28,7 @@
         "Q-TR-002",
         "Q-TR-003"
       ],
-      "explanation": "All applicable rules were evaluated."
+      "explanation": "1 applicable rule(s) could not be evaluated for lack of evidence; the score covers 83.3% of the applicable rule weight."
     },
     {
       "dimension": "architecture-completeness",
@@ -159,13 +159,13 @@
     },
     {
       "ruleId": "Q-TR-002",
-      "ruleVersion": "1.0.0",
+      "ruleVersion": "1.0.1",
       "ruleName": "Acceptance criteria coverage",
-      "status": "warning",
+      "status": "unknown",
       "dimension": "requirements-traceability",
       "severity": "minor",
       "weight": 1,
-      "rationale": "5 of 5 must-have requirement(s) have no acceptance criteria (REQ-001, REQ-002, REQ-003, REQ-005, REQ-006). Note: the v2.2 requirement extractor does not populate acceptanceCriteria from Markdown input.",
+      "rationale": "5 must-have requirement(s) exist, but no requirement in the blueprint defines acceptance criteria, so a missing criterion cannot be told apart from criteria the pipeline never captures (the v2.2 requirement extractor does not populate acceptanceCriteria from Markdown).",
       "evidenceRefs": [
         {
           "entityType": "requirement",
@@ -190,13 +190,7 @@
       ],
       "architectureRefs": [],
       "qualityRefs": [],
-      "findingIds": [
-        "QF-Q-TR-002-REQ-001",
-        "QF-Q-TR-002-REQ-002",
-        "QF-Q-TR-002-REQ-003",
-        "QF-Q-TR-002-REQ-005",
-        "QF-Q-TR-002-REQ-006"
-      ]
+      "findingIds": []
     },
     {
       "ruleId": "Q-TR-003",
@@ -618,101 +612,6 @@
       "recommendation": "Agree with the platform owner how dependency-failure is to be handled and state it in the deployment requirements; do not assume a strategy.",
       "verification": "Resilience requirement RESILIENCE-001 carries an explicit strategy stated by the business or has been consciously accepted as unspecified.",
       "requiresHumanReview": true
-    },
-    {
-      "id": "QF-Q-TR-002-REQ-001",
-      "ruleId": "Q-TR-002",
-      "title": "REQ-001 has no acceptance criteria",
-      "description": "Must-have requirement REQ-001 defines no acceptance criteria, so there is no stated condition for deciding that the architecture satisfies it.",
-      "severity": "minor",
-      "classification": "confirmed-deficiency",
-      "evidenceRefs": [
-        {
-          "entityType": "requirement",
-          "entityId": "REQ-001"
-        }
-      ],
-      "architectureRefs": [],
-      "qualityRefs": [],
-      "recommendation": "Agree with the requirement owner on observable acceptance criteria for REQ-001 and record them in the requirement's acceptanceCriteria.",
-      "verification": "REQ-001 lists at least one acceptance criterion that a reviewer could check.",
-      "requiresHumanReview": false
-    },
-    {
-      "id": "QF-Q-TR-002-REQ-002",
-      "ruleId": "Q-TR-002",
-      "title": "REQ-002 has no acceptance criteria",
-      "description": "Must-have requirement REQ-002 defines no acceptance criteria, so there is no stated condition for deciding that the architecture satisfies it.",
-      "severity": "minor",
-      "classification": "confirmed-deficiency",
-      "evidenceRefs": [
-        {
-          "entityType": "requirement",
-          "entityId": "REQ-002"
-        }
-      ],
-      "architectureRefs": [],
-      "qualityRefs": [],
-      "recommendation": "Agree with the requirement owner on observable acceptance criteria for REQ-002 and record them in the requirement's acceptanceCriteria.",
-      "verification": "REQ-002 lists at least one acceptance criterion that a reviewer could check.",
-      "requiresHumanReview": false
-    },
-    {
-      "id": "QF-Q-TR-002-REQ-003",
-      "ruleId": "Q-TR-002",
-      "title": "REQ-003 has no acceptance criteria",
-      "description": "Must-have requirement REQ-003 defines no acceptance criteria, so there is no stated condition for deciding that the architecture satisfies it.",
-      "severity": "minor",
-      "classification": "confirmed-deficiency",
-      "evidenceRefs": [
-        {
-          "entityType": "requirement",
-          "entityId": "REQ-003"
-        }
-      ],
-      "architectureRefs": [],
-      "qualityRefs": [],
-      "recommendation": "Agree with the requirement owner on observable acceptance criteria for REQ-003 and record them in the requirement's acceptanceCriteria.",
-      "verification": "REQ-003 lists at least one acceptance criterion that a reviewer could check.",
-      "requiresHumanReview": false
-    },
-    {
-      "id": "QF-Q-TR-002-REQ-005",
-      "ruleId": "Q-TR-002",
-      "title": "REQ-005 has no acceptance criteria",
-      "description": "Must-have requirement REQ-005 defines no acceptance criteria, so there is no stated condition for deciding that the architecture satisfies it.",
-      "severity": "minor",
-      "classification": "confirmed-deficiency",
-      "evidenceRefs": [
-        {
-          "entityType": "requirement",
-          "entityId": "REQ-005"
-        }
-      ],
-      "architectureRefs": [],
-      "qualityRefs": [],
-      "recommendation": "Agree with the requirement owner on observable acceptance criteria for REQ-005 and record them in the requirement's acceptanceCriteria.",
-      "verification": "REQ-005 lists at least one acceptance criterion that a reviewer could check.",
-      "requiresHumanReview": false
-    },
-    {
-      "id": "QF-Q-TR-002-REQ-006",
-      "ruleId": "Q-TR-002",
-      "title": "REQ-006 has no acceptance criteria",
-      "description": "Must-have requirement REQ-006 defines no acceptance criteria, so there is no stated condition for deciding that the architecture satisfies it.",
-      "severity": "minor",
-      "classification": "confirmed-deficiency",
-      "evidenceRefs": [
-        {
-          "entityType": "requirement",
-          "entityId": "REQ-006"
-        }
-      ],
-      "architectureRefs": [],
-      "qualityRefs": [],
-      "recommendation": "Agree with the requirement owner on observable acceptance criteria for REQ-006 and record them in the requirement's acceptanceCriteria.",
-      "verification": "REQ-006 lists at least one acceptance criterion that a reviewer could check.",
-      "requiresHumanReview": false
     }
   ],
   "recommendations": [
@@ -864,120 +763,20 @@
       ],
       "verification": "Resilience requirement RESILIENCE-001 carries an explicit strategy stated by the business or has been consciously accepted as unspecified.",
       "requiresHumanReview": true
-    },
-    {
-      "id": "QR-Q-TR-002-REQ-001",
-      "findingId": "QF-Q-TR-002-REQ-001",
-      "ruleId": "Q-TR-002",
-      "title": "Define acceptance criteria for REQ-001",
-      "issue": "REQ-001 has no acceptance criteria",
-      "action": "Agree with the requirement owner on observable acceptance criteria for REQ-001 and record them in the requirement's acceptanceCriteria.",
-      "justification": "Acceptance criteria turn a must-have statement into something a reviewer can verify against the proposed architecture.",
-      "severity": "minor",
-      "evidenceRefs": [
-        {
-          "entityType": "requirement",
-          "entityId": "REQ-001"
-        }
-      ],
-      "architectureRefs": [],
-      "qualityRefs": [],
-      "verification": "REQ-001 lists at least one acceptance criterion that a reviewer could check.",
-      "requiresHumanReview": false
-    },
-    {
-      "id": "QR-Q-TR-002-REQ-002",
-      "findingId": "QF-Q-TR-002-REQ-002",
-      "ruleId": "Q-TR-002",
-      "title": "Define acceptance criteria for REQ-002",
-      "issue": "REQ-002 has no acceptance criteria",
-      "action": "Agree with the requirement owner on observable acceptance criteria for REQ-002 and record them in the requirement's acceptanceCriteria.",
-      "justification": "Acceptance criteria turn a must-have statement into something a reviewer can verify against the proposed architecture.",
-      "severity": "minor",
-      "evidenceRefs": [
-        {
-          "entityType": "requirement",
-          "entityId": "REQ-002"
-        }
-      ],
-      "architectureRefs": [],
-      "qualityRefs": [],
-      "verification": "REQ-002 lists at least one acceptance criterion that a reviewer could check.",
-      "requiresHumanReview": false
-    },
-    {
-      "id": "QR-Q-TR-002-REQ-003",
-      "findingId": "QF-Q-TR-002-REQ-003",
-      "ruleId": "Q-TR-002",
-      "title": "Define acceptance criteria for REQ-003",
-      "issue": "REQ-003 has no acceptance criteria",
-      "action": "Agree with the requirement owner on observable acceptance criteria for REQ-003 and record them in the requirement's acceptanceCriteria.",
-      "justification": "Acceptance criteria turn a must-have statement into something a reviewer can verify against the proposed architecture.",
-      "severity": "minor",
-      "evidenceRefs": [
-        {
-          "entityType": "requirement",
-          "entityId": "REQ-003"
-        }
-      ],
-      "architectureRefs": [],
-      "qualityRefs": [],
-      "verification": "REQ-003 lists at least one acceptance criterion that a reviewer could check.",
-      "requiresHumanReview": false
-    },
-    {
-      "id": "QR-Q-TR-002-REQ-005",
-      "findingId": "QF-Q-TR-002-REQ-005",
-      "ruleId": "Q-TR-002",
-      "title": "Define acceptance criteria for REQ-005",
-      "issue": "REQ-005 has no acceptance criteria",
-      "action": "Agree with the requirement owner on observable acceptance criteria for REQ-005 and record them in the requirement's acceptanceCriteria.",
-      "justification": "Acceptance criteria turn a must-have statement into something a reviewer can verify against the proposed architecture.",
-      "severity": "minor",
-      "evidenceRefs": [
-        {
-          "entityType": "requirement",
-          "entityId": "REQ-005"
-        }
-      ],
-      "architectureRefs": [],
-      "qualityRefs": [],
-      "verification": "REQ-005 lists at least one acceptance criterion that a reviewer could check.",
-      "requiresHumanReview": false
-    },
-    {
-      "id": "QR-Q-TR-002-REQ-006",
-      "findingId": "QF-Q-TR-002-REQ-006",
-      "ruleId": "Q-TR-002",
-      "title": "Define acceptance criteria for REQ-006",
-      "issue": "REQ-006 has no acceptance criteria",
-      "action": "Agree with the requirement owner on observable acceptance criteria for REQ-006 and record them in the requirement's acceptanceCriteria.",
-      "justification": "Acceptance criteria turn a must-have statement into something a reviewer can verify against the proposed architecture.",
-      "severity": "minor",
-      "evidenceRefs": [
-        {
-          "entityType": "requirement",
-          "entityId": "REQ-006"
-        }
-      ],
-      "architectureRefs": [],
-      "qualityRefs": [],
-      "verification": "REQ-006 lists at least one acceptance criterion that a reviewer could check.",
-      "requiresHumanReview": false
     }
   ],
   "summary": {
     "totalRules": 17,
     "ruleCounts": {
       "pass": 6,
-      "warning": 5,
+      "warning": 4,
       "fail": 1,
-      "unknown": 0,
+      "unknown": 1,
       "notApplicable": 5
     },
     "findingCountsBySeverity": {
       "informational": 0,
-      "minor": 7,
+      "minor": 2,
       "major": 5,
       "critical": 0
     },
@@ -989,7 +788,7 @@
       "QR-Q-TR-001-REQ-006"
     ],
     "statements": [
-      "The score of 71.46/100 describes the completeness and consistency of the proposed architecture specification, based on 100.0% evidence coverage.",
+      "The score of 72.5/100 describes the completeness and consistency of the proposed architecture specification, based on 94.8% evidence coverage.",
       "The assessment is deterministic and uses no language model; it does not establish that the solution is secure, compliant or production-ready."
     ]
   },
