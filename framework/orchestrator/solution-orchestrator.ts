@@ -48,6 +48,7 @@ import { SINGLE_FIELD_SECTIONS } from "../core/registry/capability-sections.js";
 import { validateSolutionBlueprint } from "../schemas/solution-blueprint/solution-blueprint.schema.js";
 import { evaluateArchitectureQuality } from "../quality/engine/evaluate-architecture.js";
 import { writeQualityReports } from "../quality/reporting/write-quality-reports.js";
+import { formatPercent } from "../quality/engine/format.js";
 import { SOLUTION_BLUEPRINT_FILENAME } from "../core/solution-blueprint-writer.js";
 
 const DIVIDER = "━".repeat(52);
@@ -355,7 +356,7 @@ export async function runSolutionPipeline(
   if (persisted.quality) {
     const q = persisted.quality;
     ok(
-      `Architecture quality: score ${q.overallScore === null ? "n/a" : `${q.overallScore}/100`}, evidence coverage ${q.evidenceCoverage === null ? "n/a" : `${(q.evidenceCoverage * 100).toFixed(1)}%`}, gate ${q.gateStatus} ` +
+      `Architecture quality: score ${q.overallScore === null ? "n/a" : `${q.overallScore}/100`}, evidence coverage ${q.evidenceCoverage === null ? "n/a" : formatPercent(q.evidenceCoverage)}, gate ${q.gateStatus} ` +
         `(${q.findings.length} finding(s)) — a specification-quality signal, not a deployment approval`
     );
     const qualityWrite = writeQualityReports(

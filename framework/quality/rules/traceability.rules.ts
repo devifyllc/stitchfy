@@ -14,7 +14,7 @@ import { applicable, listIds, mustRequirements, notApplicable, passed, policyWei
 /** Q-TR-001 — must-have requirements need a verifiable link into the generated architecture. */
 export const requiredRequirementTraceability: ArchitectureQualityRule = {
   id: "Q-TR-001",
-  version: "1.0.0",
+  version: "1.0.1", // 1.0.1: references inside risk records no longer count as architecture coverage
   name: "Required requirement traceability",
   description:
     "Every must-have requirement is referenced by at least one generated architecture entity (via a structured EvidenceReference or relatedRequirementIds field). A requirement that is only listed in a capability plan is treated as partially traced.",
@@ -142,7 +142,7 @@ export const acceptanceCriteriaCoverage: ArchitectureQualityRule = {
 /** Q-TR-003 — every typed reference must point at an entity that exists. */
 export const referenceIntegrity: ArchitectureQualityRule = {
   id: "Q-TR-003",
-  version: "1.0.0",
+  version: "1.0.1", // 1.0.1: traceability-link endpoints of carried discovery types are checked
   name: "Reference integrity",
   description:
     "Every EvidenceReference, ArchitectureReference and requirement-id reference in the generated architecture resolves to an entity in the blueprint. References to entity kinds the blueprint does not serialize are counted as unverifiable, not as errors.",
@@ -154,7 +154,9 @@ export const referenceIntegrity: ArchitectureQualityRule = {
     const resolved = index.references.filter((r) => r.resolution === "resolved").length;
     const dangling = index.danglingReferences;
     const unverifiable = index.unverifiableReferences.length;
-    const counts = `${index.references.length} reference(s) inspected: ${resolved} resolved, ${dangling.length} dangling, ${unverifiable} unverifiable (entity kinds the blueprint does not carry).`;
+    const distinctTargets = new Set(dangling.map((r) => `${r.entityType}\u0000${r.entityId}`)).size;
+    const danglingText = dangling.length === 0 ? "0 dangling" : `${dangling.length} dangling occurrence(s) of ${distinctTargets} distinct target(s)`;
+    const counts = `${index.references.length} reference(s) inspected: ${resolved} resolved, ${danglingText}, ${unverifiable} unverifiable (entity kinds the blueprint does not carry).`;
 
     if (dangling.length === 0) {
       if (resolved === 0) return unknownResult(`${counts} No reference could be verified.`);
@@ -187,7 +189,9 @@ export const referenceIntegrity: ArchitectureQualityRule = {
           verification: `Every reference to ${first.entityId} resolves to an existing ${first.entityType}.`,
         };
       });
-    return { status: "fail", rationale: `${counts} Unresolved targets: ${listIds([...groups.values()].map((g) => g[0].entityId))}.`, findings };
+    // Scoring depends only on this rule's single status (fail), never on how many references or channels reach a
+    // missing target: 1 or 500 occurrences cost the same. Findings stay per channel+target so each path is fixable.
+    return { status: "fail", rationale: `${counts} Unresolved targets: ${listIds([...new Set([...groups.values()].map((g) => g[0].entityId))])}.`, findings };
   },
 };
 

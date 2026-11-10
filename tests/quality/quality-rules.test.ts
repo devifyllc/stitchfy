@@ -214,6 +214,11 @@ describe("Q-SG-001 security requirement coverage", () => {
     const bp = minimalBlueprint({ requirements: [req("REQ-001", { type: "security" })], integrations: integrationsSection([integration("INT-001", { relatedRequirementIds: ["REQ-001"] })]) });
     assert.equal(run(securityRequirementCoverage, bp).evaluation!.status, "warning");
   });
+  test("a risk record inside the security section is not security coverage", () => {
+    const risk = { id: "RISK-001", category: "security", description: "d", evidenceRefs: [evidenceRef("requirement", "REQ-001")], relatedArchitectureRefs: [] };
+    const bp = minimalBlueprint({ requirements: [req("REQ-001", { type: "security" })], security: sec({ risks: [risk] }) });
+    assert.equal(run(securityRequirementCoverage, bp).evaluation!.status, "warning");
+  });
   test("not-applicable without security requirements", () => assert.equal(status(run(securityRequirementCoverage, minimalBlueprint({ requirements: [req("REQ-001")] }))), "not-applicable"));
 });
 

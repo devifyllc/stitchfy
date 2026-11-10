@@ -12,7 +12,7 @@ import { aggregateStatus, applicable, archRef, byId, listIds, notApplicable, pas
 /** Q-SG-001 — explicit security requirements need a trace into the security/governance architecture. */
 export const securityRequirementCoverage: ArchitectureQualityRule = {
   id: "Q-SG-001",
-  version: "1.0.0",
+  version: "1.0.1", // 1.0.1: references inside risk records no longer count as security coverage
   name: "Security requirement coverage",
   description:
     "Each explicit requirement classified as `security` is referenced by an entity in the generated security or governance architecture. Requirement types are keyword-classified, so findings are potential issues for human review.",

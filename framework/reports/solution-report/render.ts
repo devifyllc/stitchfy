@@ -21,6 +21,7 @@ import type {
 } from "./types.js";
 import { escHtml, slugify } from "./html-escape.js";
 import { STITCHFY_VERSION } from "../../core/version.js";
+import { formatPercent } from "../../quality/engine/format.js";
 import type { QualityReportView } from "./quality-view.js";
 import type { ArchitectureQualityFinding, ArchitectureQualityRecommendation, ArchitectureQualityRuleResult } from "../../quality/schemas/architecture-quality.types.js";
 
@@ -418,7 +419,7 @@ function renderQualityRecommendation(r: ArchitectureQualityRecommendation): stri
 
 function renderQualityPanel(view: QualityReportView, entityIndex: Record<string, EntityIndexEntry>, anchorable: Set<string>): string {
   const a = view.assessment;
-  const pct = (x: number | null) => (x === null ? "n/a" : `${(x * 100).toFixed(1)}%`);
+  const pct = (x: number | null) => (x === null ? "n/a" : formatPercent(x));
   const scoreText = a.overallScore === null ? "Not available" : `${a.overallScore} / 100`;
 
   const dimensionRows = a.dimensions

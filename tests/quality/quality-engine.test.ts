@@ -13,6 +13,7 @@ import { runRules } from "../../framework/quality/engine/rule-runner.js";
 import { evaluateArchitectureQuality, withQualityAssessment } from "../../framework/quality/engine/evaluate-architecture.js";
 import { decideGate, computeDimensionResults, computeDimensionDetails, computeOverall, floor4 } from "../../framework/quality/engine/scoring.js";
 import { subjectSlug } from "../../framework/quality/engine/rule-runner.js";
+import { formatPercent } from "../../framework/quality/engine/format.js";
 import { buildEvidenceIndex } from "../../framework/quality/engine/evidence-index.js";
 import { QUALITY_POLICY_V1, validateQualityPolicy, type QualityPolicy } from "../../framework/quality/policies/quality-policy.v1.js";
 import { ArchitectureQualityAssessmentSchema } from "../../framework/quality/schemas/architecture-quality.schema.js";
@@ -300,7 +301,7 @@ describe("unrounded threshold decisions", () => {
     assert.equal(a.evidenceCoverage, 0.7499);
     assert.equal(a.overallScore, null);
     assert.equal(a.gateStatus, "insufficient-evidence");
-    assert.match(a.gateReasons[0], /74\.9%/);
+    assert.match(a.gateReasons[0], /74\.99%/);
   });
   test("coverage 75.004% is sufficient; stored coverage 0.75", () => {
     const a = evaluateWith([stub("Q-XX-602", TR, "pass", 75004), stub("Q-XX-603", TR, "unknown", 24996)]);
@@ -318,19 +319,105 @@ describe("unrounded threshold decisions", () => {
     const a = evaluateWith([stub("Q-XX-610", TR, "pass", 59996), stub("Q-XX-611", TR, "fail", 40004, "major")]);
     assert.equal(a.overallScore, 60);
     assert.equal(a.gateStatus, "blocked");
-    assert.match(a.gateReasons[0], /59\.996\d* \(unrounded\)/);
+    assert.match(a.gateReasons[0], /59\.996 \(unrounded; displayed as 60\)/);
   });
   test("score 84.996 needs review even though it displays as 85; exactly 85 with all rules passing is pass", () => {
     const a = evaluateWith([stub("Q-XX-620", TR, "pass", 84996), stub("Q-XX-621", TR, "fail", 15004, "major")]);
     assert.equal(a.overallScore, 85);
     assert.equal(a.gateStatus, "needs-review");
-    assert.match(a.gateReasons.join(" "), /\(unrounded\)/);
+    assert.match(a.gateReasons.join(" "), /84\.996 \(unrounded; displayed as 85\)/);
   });
   test("overall score is derived from unrounded dimension scores (no compounding of display rounding)", () => {
     // TR 66.666…, AC 100 → exact (66.6667×25 + 100×25)/50 = 83.3333; from rounded 66.67 it would be 83.335 → 83.34
     const a = evaluateWith([stub("Q-XX-630", TR, "pass", 2), stub("Q-XX-631", TR, "fail", 1, "major"), stub("Q-XX-632", AC, "pass", 1)]);
     assert.equal(a.dimensions.find((d) => d.dimension === TR)!.score, 66.67);
     assert.equal(a.overallScore, 83.33);
+  });
+});
+
+describe("boundary disclosure (displayed vs unrounded values)", () => {
+  test("a displayed 60 with a blocked gate discloses the underlying 59.996 in the gate reason AND the summary", () => {
+    const a = evaluateWith([stub("Q-XX-700", TR, "pass", 59996), stub("Q-XX-701", TR, "fail", 40004, "major")]);
+    assert.equal(a.overallScore, 60);
+    assert.equal(a.gateStatus, "blocked");
+    assert.match(a.gateReasons[0], /59\.996 \(unrounded; displayed as 60\)/);
+    assert.ok(a.summary.statements.some((t) => /displayed score 60 is rounded from an unrounded value of 59\.996.*below the blocking threshold of 60/.test(t)), a.summary.statements.join(" | "));
+  });
+  test("a displayed 85 that needs review discloses 84.996", () => {
+    const a = evaluateWith([stub("Q-XX-710", TR, "pass", 84996), stub("Q-XX-711", TR, "fail", 15004, "major")]);
+    assert.equal(a.overallScore, 85);
+    assert.equal(a.gateStatus, "needs-review");
+    assert.ok(a.gateReasons.some((r) => /84\.996 \(unrounded; displayed as 85\)/.test(r)));
+    assert.ok(a.summary.statements.some((t) => /below the pass threshold of 85/.test(t)));
+  });
+  test("no disclosure when the displayed score is not misleading (exactly 60, exactly 85, or far from a threshold)", () => {
+    for (const [pass, fail] of [[60, 40], [85, 15], [72, 28]]) {
+      const a = evaluateWith([stub("Q-XX-720", TR, "pass", pass), stub("Q-XX-721", TR, "fail", fail, "major")]);
+      assert.ok(!a.summary.statements.some((t) => /displayed score/.test(t)), `${pass}/${fail}`);
+      assert.ok(!a.gateReasons.some((t) => /unrounded/.test(t)));
+    }
+  });
+  test("coverage 74.996% is DISPLAYED as 74.99% (never 75.0%) next to an insufficient-evidence gate", () => {
+    const a = evaluateWith([stub("Q-XX-730", TR, "pass", 74996), stub("Q-XX-731", TR, "unknown", 25004)]);
+    assert.equal(a.gateStatus, "insufficient-evidence");
+    assert.match(a.gateReasons[0], /74\.99% is below the 75\.00% minimum/);
+    assert.match(a.dimensions.find((d) => d.dimension === TR)!.explanation, /74\.99%/);
+    assert.ok(a.summary.statements.some((t) => /74\.99%/.test(t)));
+    assert.ok(![...a.gateReasons, ...a.summary.statements].some((t) => /75\.0%/.test(t)));
+  });
+  test("formatPercent is exact for 4-decimal ratios and never rounds up", () => {
+    assert.equal(formatPercent(0.7499), "74.99%");
+    assert.equal(formatPercent(0.75), "75.00%");
+    assert.equal(formatPercent(0.9583), "95.83%");
+    assert.equal(formatPercent(1), "100.00%");
+    assert.equal(formatPercent(0), "0.00%");
+    assert.equal(formatPercent(0.9999), "99.99%");
+  });
+});
+
+describe("repeated references to one missing target do not multiply the penalty", () => {
+  const withDangling = (occurrences: number, channels: "one" | "many") => {
+    const refs = Array.from({ length: occurrences }, () => evidenceRef("requirement", "REQ-404"));
+    return minimalBlueprint({
+      requirements: [req("REQ-001", { acceptanceCriteria: ["x"] })],
+      planning: planning(["integrations"]),
+      capabilities: [capResult("integrations")],
+      informationGaps: [],
+      integrations: integrationsSection(
+        [integration("INT-001", { relatedRequirementIds: ["REQ-001"], evidenceRefs: refs, ...(channels === "many" ? {} : {}) })],
+        channels === "many" ? { plan: { requirementIds: Array.from({ length: occurrences }, () => "REQ-404") } } : {}
+      ),
+      traceability: channels === "many" ? Array.from({ length: occurrences }, () => ({ fromId: "REQ-001", toId: "REQ-404", relationship: "addresses" })) : [],
+    });
+  };
+  test("1 vs 50 occurrences through one channel: identical rule result, dimension scores, overall score and gate", () => {
+    const one = evaluateArchitectureQuality(withDangling(1, "one"));
+    const many = evaluateArchitectureQuality(withDangling(50, "one"));
+    const tr3 = (a: typeof one) => a.ruleResults.find((r) => r.ruleId === "Q-TR-003")!;
+    assert.equal(tr3(one).status, "fail");
+    assert.equal(tr3(many).status, "fail");
+    assert.equal(one.overallScore, many.overallScore);
+    assert.deepEqual(one.dimensions.map((d) => d.score), many.dimensions.map((d) => d.score));
+    assert.equal(one.gateStatus, many.gateStatus);
+    assert.equal(one.findings.length, many.findings.length); // findings track distinct channel+target, not occurrences
+    assert.match(tr3(many).rationale, /50 dangling occurrence\(s\) of 1 distinct target\(s\)/);
+  });
+  test("several channels reaching the same target: separate findings per channel, same score as a single channel", () => {
+    const single = evaluateArchitectureQuality(withDangling(1, "one"));
+    const multi = evaluateArchitectureQuality(withDangling(10, "many"));
+    const tr3Findings = (a: typeof single) => a.findings.filter((f) => f.ruleId === "Q-TR-003");
+    assert.equal(tr3Findings(single).length, 1);
+    assert.deepEqual(tr3Findings(multi).map((f) => f.id).sort(), ["QF-Q-TR-003-evidence-requirement-REQ-404", "QF-Q-TR-003-traceability-requirement-REQ-404"].sort().concat(tr3Findings(multi).map((f) => f.id).filter((id) => /related-requirement-ids/.test(id))).sort());
+    assert.equal(single.overallScore, multi.overallScore);
+    assert.equal(single.ruleResults.find((r) => r.ruleId === "Q-TR-003")!.weight, multi.ruleResults.find((r) => r.ruleId === "Q-TR-003")!.weight);
+  });
+  test("a second distinct missing target adds a finding but still costs the rule exactly one fail", () => {
+    const bp = withDangling(1, "one");
+    (bp.integrations as { integrations: Array<{ evidenceRefs: unknown[] }> }).integrations[0].evidenceRefs.push(evidenceRef("requirement", "REQ-405"));
+    const a = evaluateArchitectureQuality(bp);
+    const b = evaluateArchitectureQuality(withDangling(1, "one"));
+    assert.equal(a.findings.filter((f) => f.ruleId === "Q-TR-003").length, 2);
+    assert.equal(a.overallScore, b.overallScore);
   });
 });
 

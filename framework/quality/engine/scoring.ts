@@ -19,6 +19,7 @@ import type {
 } from "../schemas/architecture-quality.types.js";
 import { QUALITY_DIMENSION_IDS } from "../schemas/architecture-quality.types.js";
 import type { QualityPolicy } from "../policies/quality-policy.v1.js";
+import { formatPercent } from "./format.js";
 
 const EPSILON = 1e-9;
 export const round2 = (x: number) => Math.round(x * 100) / 100;
@@ -77,7 +78,7 @@ export function computeDimensionDetails(ruleResults: readonly ArchitectureQualit
         score = round2(exactScore);
         if (unknown.length > 0) {
           status = "partially-evaluated";
-          explanation = `${unknown.length} applicable rule(s) could not be evaluated for lack of evidence; the score covers ${(evidenceCoverage * 100).toFixed(1)}% of the applicable rule weight.`;
+          explanation = `${unknown.length} applicable rule(s) could not be evaluated for lack of evidence; the score covers ${formatPercent(evidenceCoverage)} of the applicable rule weight.`;
         } else {
           status = "scored";
           explanation = "All applicable rules were evaluated.";
@@ -154,7 +155,23 @@ export interface GateDecision {
 
 /** The 2-decimal score, or the 4-decimal exact value when rounding would make it look like it reaches `threshold`. */
 function shown(exact: number, threshold: number): string {
-  return round2(exact) >= threshold ? `${exact.toFixed(4)} (unrounded)` : String(round2(exact));
+  return round2(exact) >= threshold ? `${Number(exact.toFixed(4))} (unrounded; displayed as ${round2(exact)})` : String(round2(exact));
+}
+
+/**
+ * Boundary disclosure: when the DISPLAYED (2-decimal) score reaches a gate threshold that the UNROUNDED score
+ * does not, say so explicitly — otherwise "score 60, blocked" or "score 85, needs-review" would look like a bug.
+ * Returns null when the displayed score is not misleading.
+ */
+export function scoreBoundaryDisclosure(exactScore: number | null, policy: QualityPolicy): string | null {
+  if (exactScore === null) return null;
+  const displayed = round2(exactScore);
+  const crossed = [
+    { name: "blocking", value: policy.blockedScoreThreshold },
+    { name: "pass", value: policy.passScoreThreshold },
+  ].find((t) => displayed >= t.value && exactScore < t.value && !meets(exactScore, t.value));
+  if (!crossed) return null;
+  return `The displayed score ${displayed} is rounded from an unrounded value of ${Number(exactScore.toFixed(4))}, which is below the ${crossed.name} threshold of ${crossed.value}; the quality gate decides on the unrounded value.`;
 }
 
 /**
@@ -179,7 +196,7 @@ export function decideGate(input: GateInput, policy: QualityPolicy): GateDecisio
   if (!meets(evidenceCoverage, policy.minimumEvidenceCoverage)) {
     return {
       status: "insufficient-evidence",
-      reasons: [`Evidence coverage ${(Math.floor(evidenceCoverage * 1000) / 10).toFixed(1)}% is below the ${(policy.minimumEvidenceCoverage * 100).toFixed(0)}% minimum required to report a score.`],
+      reasons: [`Evidence coverage ${formatPercent(floor4(evidenceCoverage))} is below the ${formatPercent(policy.minimumEvidenceCoverage)} minimum required to report a score.`],
     };
   }
   if (overallScore === null) return { status: "insufficient-evidence", reasons: ["No defensible overall score could be computed from the assessable rules."] };

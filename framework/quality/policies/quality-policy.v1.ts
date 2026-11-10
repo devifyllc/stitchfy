@@ -81,6 +81,7 @@ export const QUALITY_POLICY_V1: QualityPolicy = {
     "Dimension weights and thresholds are an initial project policy, not an industry-certified standard.",
     "Evidence the blueprint does not carry (for example goals, desired outcomes and data entities) cannot be resolved by the evaluator and is reported as unverifiable rather than as an error.",
     "Findings and recommendations are decision-support information for human reviewers; they are never an approval to deploy.",
+    "Two assessments are comparable only when their policyVersion, the version of every rule (ruleVersion) and the set of applicable rules all match; a change in any of these can move a score without any change to the architecture.",
   ],
 };
 

@@ -105,6 +105,32 @@ describe("assessment contract", () => {
   });
 });
 
+describe("comparability: policy version, rule versions and applicability", () => {
+  /** Locks every rule's version. Changing a rule's behaviour requires bumping its version HERE and in the rule, consciously. */
+  const EXPECTED_RULE_VERSIONS: Record<string, string> = {
+    "Q-TR-001": "1.0.1", "Q-TR-002": "1.0.1", "Q-TR-003": "1.0.1",
+    "Q-AC-001": "1.0.0", "Q-AC-002": "1.0.0", "Q-AC-003": "1.0.0", "Q-AC-004": "1.0.0",
+    "Q-SG-001": "1.0.1", "Q-SG-002": "1.0.0", "Q-SG-003": "1.0.0", "Q-SG-004": "1.0.0",
+    "Q-OP-001": "1.0.0", "Q-OP-002": "1.0.0", "Q-OP-003": "1.0.0",
+    "Q-IM-001": "1.0.0", "Q-IM-002": "1.0.0", "Q-IM-003": "1.0.0",
+  };
+  test("rule versions are locked", () => {
+    assert.deepEqual(Object.fromEntries(BUILT_IN_RULES.map((r) => [r.id, r.version])), EXPECTED_RULE_VERSIONS);
+  });
+  test("the persisted assessment carries every rule's version so two assessments can be compared on policy + rule versions + applicability", () => {
+    assert.deepEqual(Object.fromEntries(raw.quality.ruleResults.map((r: { ruleId: string; ruleVersion: string }) => [r.ruleId, r.ruleVersion])), EXPECTED_RULE_VERSIONS);
+    assert.ok(raw.quality.ruleResults.every((r: { status: string }) => typeof r.status === "string")); // not-applicable is persisted, so applicability is comparable
+    assert.ok(raw.quality.limitations.some((l: string) => /comparable only when their policyVersion, the version of every rule/.test(l)));
+  });
+  test("the quality contracts are still CANDIDATE (not promoted to STABLE)", () => {
+    const content = fs.readFileSync(path.join(REPO_ROOT, "docs", "architecture", "PUBLIC_CONTRACTS.md"), "utf-8");
+    const stable = content.slice(content.indexOf("## STABLE"), content.indexOf("## CANDIDATE"));
+    assert.ok(!stable.includes("quality:assess") && !stable.includes("SolutionBlueprint.quality"));
+    const candidate = content.slice(content.indexOf("## CANDIDATE"));
+    assert.ok(candidate.includes("`npm run quality:assess`") && candidate.includes("SolutionBlueprint.quality"));
+  });
+});
+
 describe("CLI contract", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf-8"));
 

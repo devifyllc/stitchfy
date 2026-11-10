@@ -13,6 +13,7 @@ import type {
   QualitySeverity,
 } from "../schemas/architecture-quality.types.js";
 import { QUALITY_SEVERITIES } from "../schemas/architecture-quality.types.js";
+import { formatPercent } from "../engine/format.js";
 
 export interface QualityReportProject {
   businessName: string;
@@ -35,7 +36,7 @@ export function md(value: unknown): string {
 }
 
 const code = (value: unknown) => `\`${String(value ?? "").replace(/`/g, "'").replace(/\r?\n|\r/g, " ")}\``;
-const pct = (x: number | null) => (x === null ? "n/a" : `${(x * 100).toFixed(1)}%`);
+const pct = (x: number | null) => (x === null ? "n/a" : formatPercent(x));
 
 function refs(f: { evidenceRefs: ArchitectureQualityFinding["evidenceRefs"]; architectureRefs: ArchitectureQualityFinding["architectureRefs"]; qualityRefs: ArchitectureQualityFinding["qualityRefs"] }): string {
   const parts = [

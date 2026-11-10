@@ -20,7 +20,8 @@ import { createDefaultRuleRegistry } from "../rules/index.js";
 import { buildEvidenceIndex, type EvidenceIndex } from "./evidence-index.js";
 import { RuleRegistry } from "./rule-registry.js";
 import { runRules } from "./rule-runner.js";
-import { computeDimensionDetails, computeOverall, decideGate } from "./scoring.js";
+import { computeDimensionDetails, computeOverall, decideGate, scoreBoundaryDisclosure } from "./scoring.js";
+import { formatPercent } from "./format.js";
 import { buildSummary } from "./recommendations.js";
 import { QualityEngineError } from "./quality-errors.js";
 import { ArchitectureQualityAssessmentSchema } from "../schemas/architecture-quality.schema.js";
@@ -70,7 +71,7 @@ export function evaluateArchitectureQuality(blueprint: Readonly<SolutionBlueprin
     ruleResults,
     findings,
     recommendations,
-    summary: buildSummary(ruleResults, findings, recommendations, buildStatements(overall.overallScore, overall.evidenceCoverage, policy)),
+    summary: buildSummary(ruleResults, findings, recommendations, buildStatements(overall.overallScore, overall.evidenceCoverage, overall.exactScore, policy)),
     limitations: [...policy.limitations],
   };
 
@@ -83,16 +84,18 @@ export function evaluateArchitectureQuality(blueprint: Readonly<SolutionBlueprin
   return checked.data as ArchitectureQualityAssessment;
 }
 
-function buildStatements(score: number | null, coverage: number | null, policy: QualityPolicy): string[] {
+function buildStatements(score: number | null, coverage: number | null, exactScore: number | null, policy: QualityPolicy): string[] {
   const statements: string[] = [];
   if (score === null) {
     statements.push(
       coverage === null
         ? "No quality dimension applies to this solution, so no score is reported."
-        : `No score is reported: evidence coverage (${(coverage * 100).toFixed(1)}%) is below the ${(policy.minimumEvidenceCoverage * 100).toFixed(0)}% minimum.`
+        : `No score is reported: evidence coverage (${formatPercent(coverage)}) is below the ${formatPercent(policy.minimumEvidenceCoverage)} minimum.`
     );
   } else {
-    statements.push(`The score of ${score}/100 describes the completeness and consistency of the proposed architecture specification, based on ${((coverage ?? 0) * 100).toFixed(1)}% evidence coverage.`);
+    statements.push(`The score of ${score}/100 describes the completeness and consistency of the proposed architecture specification, based on ${formatPercent(coverage ?? 0)} evidence coverage.`);
+    const disclosure = scoreBoundaryDisclosure(exactScore, policy);
+    if (disclosure) statements.push(disclosure);
   }
   statements.push("The assessment is deterministic and uses no language model; it does not establish that the solution is secure, compliant or production-ready.");
   return statements;

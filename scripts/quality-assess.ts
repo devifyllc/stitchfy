@@ -18,6 +18,7 @@
 
 import path from "path";
 import { assessBlueprintFile } from "../framework/quality/assess-blueprint-file.js";
+import { formatPercent } from "../framework/quality/engine/format.js";
 
 function display(p: string): string {
   const rel = path.relative(process.cwd(), p);
@@ -58,9 +59,10 @@ function main(): number {
   console.log(`  Project:            ${result.blueprint.business.businessName}`);
   console.log(`  Policy:             ${a.policyVersion}`);
   console.log(`  Score:              ${a.overallScore === null ? "not available (insufficient evidence)" : `${a.overallScore} / 100`}`);
-  console.log(`  Evidence coverage:  ${a.evidenceCoverage === null ? "n/a" : `${(a.evidenceCoverage * 100).toFixed(1)}%`}`);
+  console.log(`  Evidence coverage:  ${a.evidenceCoverage === null ? "n/a" : formatPercent(a.evidenceCoverage)}`);
   console.log(`  Quality gate:       ${a.gateStatus}`);
   for (const reason of a.gateReasons) console.log(`    · ${reason}`);
+  for (const note of a.summary.statements.filter((s) => s.startsWith("The displayed score"))) console.log(`    · ${note}`);
   console.log(`  Rules:              ${counts.pass} pass, ${counts.warning} warning, ${counts.fail} fail, ${counts.unknown} unknown, ${counts.notApplicable} not applicable`);
   const sev = a.summary.findingCountsBySeverity;
   console.log(`  Findings:           ${sev.critical} critical, ${sev.major} major, ${sev.minor} minor, ${sev.informational} informational`);

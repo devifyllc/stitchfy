@@ -20,6 +20,8 @@ import { validateSolutionBlueprint } from "../../framework/schemas/solution-blue
 import { assessBlueprintFile, defaultReportsDir } from "../../framework/quality/assess-blueprint-file.js";
 import { runReferenceScenario } from "../reference/reference-runner.js";
 import { REFERENCE_SOLUTIONS } from "../reference/reference-solutions.js";
+import { RuleRegistry } from "../../framework/quality/engine/rule-registry.js";
+import type { ArchitectureQualityRule } from "../../framework/quality/engine/rule.types.js";
 import { minimalBlueprint } from "./quality-fixtures.js";
 
 const REPO_ROOT = process.cwd();
@@ -70,6 +72,53 @@ describe("hostile blueprint content", () => {
     assert.equal(a.overallScore, null); // nothing assessable → no score, regardless of what the text demands
     assert.equal(a.ruleResults.find((r) => r.ruleId === "Q-TR-002")!.status, "unknown");
     assert.equal(a.gateStatus, "insufficient-evidence");
+  });
+});
+
+describe("boundary cases are explained in the reports", () => {
+  const stub = (id: string, status: "pass" | "fail" | "unknown", weight: number): ArchitectureQualityRule => ({
+    id, version: "1.0.0", name: `Stub ${id}`, description: "stub", dimension: "requirements-traceability", severity: "major", weight,
+    appliesTo: () => ({ applicable: true }),
+    evaluate: () => ({
+      status, rationale: `stub ${status}`,
+      findings: status === "fail" ? [{ subjectKey: id, title: "Problem", description: "d", classification: "confirmed-deficiency", remediation: { title: "Fix", action: "Fix it", justification: "j" }, verification: "v" }] : [],
+    }),
+  });
+  const assess = (rules: ArchitectureQualityRule[]) => evaluateArchitectureQuality(minimalBlueprint(), { registry: new RuleRegistry().registerAll(rules) });
+  const project = { businessName: "Boundary Co", sourceFile: "x.md", frameworkVersion: "2.3.0", generatedAt: "t" };
+  const htmlOf = (a: ReturnType<typeof assess>) => {
+    const v = validateSolutionBlueprint(withQualityAssessment(minimalBlueprint(), a));
+    assert.equal(v.ok, true);
+    return renderSolutionReportHtml(buildSolutionReportProjection((v as { ok: true; blueprint: never }).blueprint));
+  };
+
+  test("score displayed as 60 + blocked gate: Markdown and HTML both disclose the underlying 59.996", () => {
+    const a = assess([stub("Q-XX-900", "pass", 59996), stub("Q-XX-901", "fail", 40004)]);
+    assert.equal(a.overallScore, 60);
+    assert.equal(a.gateStatus, "blocked");
+    const md = renderQualityMarkdown(a, project);
+    assert.match(md, /\*\*Quality score:\*\* 60 \/ 100/);
+    assert.match(md, /59\.996 \(unrounded; displayed as 60\)/);
+    assert.match(md, /displayed score 60 is rounded from an unrounded value of 59\.996/);
+    const html = htmlOf(a);
+    assert.match(html, /59\.996 \(unrounded; displayed as 60\)/);
+    assert.match(html, /displayed score 60 is rounded from an unrounded value of 59\.996/);
+  });
+
+  test("coverage 74.996%: Markdown and HTML show 74.99% and never 75.0% / 75.00% as the coverage", () => {
+    const a = assess([stub("Q-XX-910", "pass", 74996), stub("Q-XX-911", "unknown", 25004)]);
+    assert.equal(a.gateStatus, "insufficient-evidence");
+    const md = renderQualityMarkdown(a, project);
+    assert.match(md, /\*\*Evidence coverage:\*\* 74\.99%/);
+    assert.ok(!/Evidence coverage:\*\* 75\./.test(md));
+    const html = htmlOf(a);
+    assert.match(html, />74\.99%</);
+    assert.ok(!/>75\.0+%</.test(html));
+  });
+
+  test("a normal report discloses nothing extra", () => {
+    const a = assess([stub("Q-XX-920", "pass", 3), stub("Q-XX-921", "fail", 1)]);
+    assert.ok(!renderQualityMarkdown(a, project).includes("unrounded"));
   });
 });
 
