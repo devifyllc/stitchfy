@@ -35,6 +35,7 @@ import type { ModernizationSection } from "../../capabilities/modernization/sche
 import type { ImplementationArtifact } from "../../core/contracts/artifact.js";
 import type { RiskAssessment } from "../../planning/risk-assessment/risk-assessment.types.js";
 import type { SolutionPlan } from "../../planning/capability-assessment/solution-plan.types.js";
+import type { ArchitectureQualityAssessment } from "../../quality/schemas/architecture-quality.types.js";
 
 /**
  * Legacy, unpopulated — a Phase 0 sketch with zero producers and zero
@@ -82,4 +83,11 @@ export interface SolutionBlueprint {
   risks?: RiskAssessment[];
   artifacts?: ImplementationArtifact[];
   qa?: SolutionQA;
+  /**
+   * Added in framework v2.3.0 (optional, additive — no schema-version bump). The deterministic Architecture
+   * Quality Assessment of the completed blueprint; see docs/architecture/ARCHITECTURE_QUALITY.md. Absent on
+   * blueprints produced before v2.3.0 and on blueprints whose assessment could not be computed. Never an
+   * input to the assessment itself.
+   */
+  quality?: ArchitectureQualityAssessment;
 }
