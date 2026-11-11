@@ -1028,3 +1028,25 @@ CANDIDATE contracts have now earned a real STABLE compatibility promise.
 
 **Deferred tracks remain exactly as ADR-001/ADR-003 left them — this
 review did not begin, and does not recommend beginning, any of them.**
+
+## v2.3.0 — Architecture Intelligence & Validation Engine ✅ done (on `development`; not merged, tagged or published)
+
+Extends the pipeline from *structural* validation of the Solution Blueprint to a deterministic assessment of
+its *architectural quality*. Full record: `docs/releases/2.3.0.md`, `docs/architecture/ARCHITECTURE_QUALITY.md`,
+`docs/architecture/decisions/ADR-005-architecture-quality-engine.md`.
+
+- **Delivered**: `framework/quality/` — persisted contracts + Zod schema, versioned scoring policy
+  (`quality-policy.v1`), one-pass evidence index, static rule registry/runner, 17 rules in 5 dimensions,
+  scoring with evidence coverage and a four-state gate, deterministic recommendations, Markdown/JSON reports,
+  an Architecture Quality tab in `solution-report.html`, and `npm run quality:assess` (`--strict` → exit 2).
+- **Integration**: runs after structural validation inside `npm run solution`; attaches the optional
+  `SolutionBlueprint.quality` section (schema stays `1.0`); a non-passing gate never changes the command's exit code.
+- **Not a capability**: a cross-cutting stage — `CapabilityRegistry` and capability selection untouched.
+- **Review amendments**: five findings fixed before release (dangling traceability endpoints, risk records
+  excluded from coverage, injective finding ids, unrounded threshold decisions, validated quality references);
+  Q-TR-002 returns `unknown` when no requirement carries acceptance criteria. Earlier review-build results are provisional.
+- **Contract status**: new contracts are CANDIDATE; the TypeScript rule API is EXPERIMENTAL. No promotion to STABLE.
+- **Deferred (unchanged by this release)**: LLM-assisted scoring/recommendations, rule plugins / dynamic loading,
+  goal/outcome and NFR-target rules (need Discovery to serialize more), capture of acceptance criteria and requirement
+  typing improvements in Discovery, quality-gate CI annotations, and every runtime/provider track listed above.
+

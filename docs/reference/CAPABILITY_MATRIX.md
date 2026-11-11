@@ -23,6 +23,8 @@ against live output rather than letting it drift.
 | Integration Export (`generic-rest-typescript`) | — | ✓ (readiness: `ready`) | — |
 | Modernization Export (`generic-java-replatform`) | — | — | ✓ (readiness: `needs-review`) |
 
+> **Architecture Quality (v2.3.0) is deliberately not a row in this matrix.** It is a cross-cutting stage that evaluates the finished blueprint, not a `StitchfyCapability`: it is never selected or skipped by requirements and runs on every successful `npm run solution`. Its per-scenario results are in `examples/reference/README.md`.
+
 ## Notes on non-obvious results
 
 - **Cloud in Appointment Automation & AI is `needs-review` at `low` confidence**, not `recommended`. The scenario deliberately contains no `## Deployment Requirements` section — Cloud fires anyway because the AI agent's own tools/permissions are, per `framework/capabilities/cloud/cloud.assessor.ts`, "active software logic the solution itself would need to host, even before anything is known about where model inference runs." This is a real, evidence-based cross-capability signal (an `AIAgentNeed` alone is a *supporting*, not *strong*, signal — it only reaches `needs-review`), not a fabricated one. It is exactly the kind of coherent, non-obvious interaction Phase 9 exists to surface and regression-test — see `tests/reference-solutions.test.ts`.

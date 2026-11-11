@@ -3,7 +3,7 @@
 Traces `examples/reference/appointment-automation-ai.md` through the chain
 `business requirement → process → workflow → integration → AI agent →
 human approval → security/governance → observability`, using real IDs from
-an actual run. See `docs/reference/END_TO_END.md` for the general 8-step
+an actual run. See `docs/reference/END_TO_END.md` for the general 9-step
 pipeline and artifact taxonomy this walkthrough assumes.
 
 ```bash
@@ -105,3 +105,7 @@ Nothing above calls an LLM, checks a real calendar, or sends a real
 reminder. `AIAGENT-001` is a specification an engineering team would
 implement against — see `docs/architecture/ROADMAP.md`'s Phase 6.5 (AI
 Agent Export / Runtime Adapters, deferred).
+
+## Architecture quality (v2.3.0)
+
+`npm run solution` also assesses the generated blueprint (`output/reference/appointment-automation-ai/reports/architecture-quality.md`). With `quality-policy.v1`: **score 62.5 / 100, evidence coverage 95.83 %, gate `needs-review`**. Honest weaknesses of the *specification* it reports: the cloud architecture defines **0 deployment units** (Q-OP-002), integration `INT-001` defines **no data contract** (Q-IM-001), and two of four must-have requirements are only mentioned in capability plans, not by an architecture entity (Q-TR-001). Sensitive-data protection, AI tool authorization and the human-approval step all pass (Q-SG-002/003/004). This is a specification-quality signal — the pipeline still succeeds, and nothing here approves deployment. See `docs/reference/QUALITY_RULES.md`.

@@ -78,6 +78,8 @@ Generators, extractors, planners, validators, `SolutionContext`'s internal field
 
 ## ID semantics
 
+**Quality IDs (v2.3.0)** — `QF-<ruleId>-<subject>` (findings) and `QR-<ruleId>-<subject>` (recommendations); the subject fragment is deterministic, case-preserving and injective. Rule ids (`Q-TR-001`, ...) are stable and documented in `docs/reference/QUALITY_RULES.md`. The quality assessment contains no timestamps or random ids.
+
 **Deterministic domain IDs** — sequential counters from `makeIdGenerator(prefix)` (`framework/discovery/shared/section-lookup.ts`), identical across repeated runs of the same input: `REQ-`, `PROC-`, `ACTOR-`, `SYS-`, `DATA-`, `INT-`, `OP-`, `WF-`, `STEP-`, `APPROVAL-`, `AIAGENT-`, `AITOOL-`, `AINEED-`, `DEPLOYUNIT-`, `RUNTIME-`, `CONNECT-`, `CANDIDATE-`, `DELTA-`, `PRESERVE-`, `RECIPE-`, `DEPCHANGE-`, `CFGCHANGE-`, `SRCCHANGE-`, and every other capability-scoped prefix. Safe to use for referential integrity and traceability across a single run.
 
 **Execution/wrapper IDs** — may differ across runs of the *same* input, and must never be used for semantic identity:

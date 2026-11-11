@@ -9,6 +9,21 @@
 
 ---
 
+## What's new in v2.3.0: Architecture Quality Assessment
+
+Stitchfy used to validate that a generated blueprint is *structurally* correct. v2.3.0 also evaluates whether the **proposed architecture is complete, consistent and traceable**, deterministically, with no LLM and no API key.
+
+- **Automatic.** Every successful `npm run solution` run now scores and gates the blueprint it produced and stores the result in the optional `quality` section of `solution-blueprint.v1.json` (blueprint schema stays `1.0`).
+- **Explainable.** 17 rules across 5 dimensions; an optional 0–100 score that is *not reported* when evidence coverage is below 75 %; a four-state quality gate (`pass`, `needs-review`, `blocked`, `insufficient-evidence`); findings with supporting references, deterministic recommendations with verification criteria, and an explicit list of rules that did not apply or could not be evaluated.
+- **New command.** `npm run quality:assess -- --blueprint <file> [--output <dir>] [--strict]` assesses any existing blueprint read-only. `--strict` exits `2` unless the gate is `pass`; `npm run solution` itself never fails because of a quality finding.
+- **New reports.** `reports/architecture-quality.json`, `reports/architecture-quality.md`, and an **Architecture Quality** tab in `solution-report.html`.
+- **Not an approval.** The score describes the completeness and consistency of a *specification*. It is not evidence that a solution is secure, compliant or production-ready, and a `pass` gate is not approval to deploy.
+- **Compatibility.** Additive only. Existing blueprints stay valid; no existing CLI flag, capability or contract changed. The new contracts are **CANDIDATE** (not yet STABLE) and the TypeScript rule API is **EXPERIMENTAL**.
+
+Read more: [release notes](docs/releases/2.3.0.md) · [design](docs/architecture/ARCHITECTURE_QUALITY.md) · [rule catalog](docs/reference/QUALITY_RULES.md) · [scoring policy](docs/reference/QUALITY_SCORING.md) · [ADR-005](docs/architecture/decisions/ADR-005-architecture-quality-engine.md) · [changelog](CHANGELOG.md).
+
+---
+
 ## What is Stitchfy?
 
 Stitchfy is an open source solution-engineering framework. Give it a plain Markdown file describing a business (its goals, processes, systems, and requirements), and it generates a structured, traceable solution architecture: which capabilities apply, what each one specifies, and, where a real exporter exists, scaffolding a team can review and build from.
@@ -112,7 +127,7 @@ Produces, under the output directory (`output/` by default):
 
 Every run writes its own copy into its own output directory, so there's no single shared report: each of the three canonical reference scenarios gets one (`output/reference/appointment-automation-ai/reports/solution-report.html`, `output/reference/order-platform/reports/solution-report.html`, `output/reference/legacy-java-modernization/reports/solution-report.html`), and so does any custom run, at `<your-output-dir>/reports/solution-report.html`. See `docs/architecture/ARCHITECTURE.md` ("Solution Report") for how it relates to the JSON contract and to the exporters specific to each capability.
 
-See `docs/reference/END_TO_END.md` for the full 8 step pipeline walkthrough, `docs/reference/CAPABILITY_MATRIX.md` for real per scenario capability coverage, and `examples/reference/README.md` for all three canonical scenarios, including the two optional flags used by the legacy modernization scenario (`--codebase`/`--system-id` and `--modernization-export`). Run all three, plus semantic validation, at once with `npm run reference:validate`.
+See `docs/reference/END_TO_END.md` for the full 9 step pipeline walkthrough, `docs/reference/CAPABILITY_MATRIX.md` for real per scenario capability coverage, and `examples/reference/README.md` for all three canonical scenarios, including the two optional flags used by the legacy modernization scenario (`--codebase`/`--system-id` and `--modernization-export`). Run all three, plus semantic validation, at once with `npm run reference:validate`.
 
 ---
 
@@ -244,7 +259,9 @@ npm run quality:assess -- --blueprint path/to/blueprint.json --strict   # CI: ex
 
 Exit codes: `0` assessment completed (with `--strict`: gate is `pass`), `1` invalid input or execution failure, `2` `--strict` only — assessed, but the gate is not `pass`. A non-passing gate **never** makes `npm run solution` fail.
 
-> The score describes the completeness and consistency of a *proposed architecture specification*. It is not a measurement of an implemented system, a high score does not mean a solution is secure, compliant or production-ready, and a `pass` gate is not an approval to deploy. See `docs/architecture/ARCHITECTURE_QUALITY.md`, `docs/reference/QUALITY_RULES.md` and `docs/reference/QUALITY_SCORING.md`.
+> The score describes the completeness and consistency of a *proposed architecture specification*. It is not a measurement of an implemented system, a high score does not mean a solution is secure, compliant or production-ready, and a `pass` gate is not an approval to deploy. Two assessments are comparable only when the scoring policy version, every rule version and the set of applicable rules match.
+
+Details: [ARCHITECTURE_QUALITY.md](docs/architecture/ARCHITECTURE_QUALITY.md) (design, evidence resolution, extending the rule set), [QUALITY_RULES.md](docs/reference/QUALITY_RULES.md) (every rule), [QUALITY_SCORING.md](docs/reference/QUALITY_SCORING.md) (maths, thresholds, limitations). Known limitations (keyword-classified requirement types, no acceptance criteria captured from Markdown, unserialized goals/outcomes) are listed in the [release notes](docs/releases/2.3.0.md).
 
 ---
 
@@ -529,6 +546,7 @@ Every capability in this framework generates a **specification or proposal**, ne
 - Cloud provisioning: `CloudArchitecture` never creates a server, container, or billable resource, and no cloud SDK, Terraform, or CloudFormation call exists
 - Monitoring provider deployment: `ObservabilityArchitecture` never configures a real Datadog, Grafana, CloudWatch, or similar instance
 - Automatic patching or source code transformation: `ModernizationExportBundle` is a reviewable proposal, and no source file is ever written to
+- Deployment approval or compliance certification: the architecture quality score and gate (v2.3.0) are decision support for human reviewers about a *specification*; they never certify security, regulatory compliance or production readiness
 
 See `docs/reference/END_TO_END.md`'s "Artifact taxonomy" for the full architecture/evidence/scaffolding/runtime layering, and `docs/architecture/ROADMAP.md` for the specific deferred tracks (Runtime Integration Providers, AI Agent Runtime, Cloud/Observability Runtime Providers, Reviewed Source Transformation) that would eventually fill the runtime layer.
 
@@ -583,7 +601,7 @@ vercel --prebuilt output/stitch-site
 
 Stitchfy began as a website only generator and grew into the broader solution engineering framework described above: website generation became one capability among eight, selected through a capability registry rather than hardcoded into the pipeline. The website pipeline documented earlier in this README hasn't changed and still works exactly as described. See [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) for the full design rationale and [docs/architecture/ROADMAP.md](docs/architecture/ROADMAP.md) for the phase by phase history and what's still deferred.
 
-Stitchfy has completed an Architecture Stabilization / Release Candidate review (RC1) and a Stable Contract Promotion review (RC2). [docs/architecture/PUBLIC_CONTRACTS.md](docs/architecture/PUBLIC_CONTRACTS.md) classifies what's stable versus experimental, [docs/architecture/COMPATIBILITY.md](docs/architecture/COMPATIBILITY.md) defines the compatibility and deprecation policy, and [docs/architecture/RELEASE_CANDIDATE.md](docs/architecture/RELEASE_CANDIDATE.md) has the full result, gate by gate. Upgrading from an earlier version? See [docs/releases/2.2.0.md](docs/releases/2.2.0.md) and [docs/releases/UPGRADING_FROM_2_1.md](docs/releases/UPGRADING_FROM_2_1.md).
+Stitchfy has completed an Architecture Stabilization / Release Candidate review (RC1) and a Stable Contract Promotion review (RC2). [docs/architecture/PUBLIC_CONTRACTS.md](docs/architecture/PUBLIC_CONTRACTS.md) classifies what's stable versus experimental, [docs/architecture/COMPATIBILITY.md](docs/architecture/COMPATIBILITY.md) defines the compatibility and deprecation policy, and [docs/architecture/RELEASE_CANDIDATE.md](docs/architecture/RELEASE_CANDIDATE.md) has the full result, gate by gate. Upgrading from an earlier version? See [docs/releases/2.3.0.md](docs/releases/2.3.0.md) (2.2.x → 2.3.0, additive), [docs/releases/2.2.0.md](docs/releases/2.2.0.md) and [docs/releases/UPGRADING_FROM_2_1.md](docs/releases/UPGRADING_FROM_2_1.md).
 
 ### Codebase analysis (advanced)
 

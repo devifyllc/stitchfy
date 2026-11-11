@@ -5,7 +5,7 @@ Traces `examples/reference/legacy-java-modernization.md` through the chain
 evidence → repository evidence → modernization enrichment → exporter
 readiness → migration recipe → test-impact specification`, using real IDs
 from an actual run. See `docs/reference/END_TO_END.md` for the general
-8-step pipeline and artifact taxonomy this walkthrough assumes.
+9-step pipeline and artifact taxonomy this walkthrough assumes.
 
 ```bash
 npm run solution -- \
@@ -116,3 +116,7 @@ Phase 8.5C — Reviewed Source Transformation / Patch Generation — not execute
 `status: "review"` with no proposed direction — see
 `docs/architecture/MODERNIZATION_EXPORTERS.md`), and no diff or patch file
 exists anywhere in the output. Phase 8.5C is documented, not implemented.
+
+## Architecture quality (v2.3.0)
+
+`output/reference/legacy-java-modernization/reports/architecture-quality.md` — `quality-policy.v1`: **score 86.81 / 100, evidence coverage 100 %, gate `needs-review`**. Modernization planning passes (Q-IM-002: the replatform candidate has a strategy and a roadmap entry), but both integrations lack operations and data contracts (Q-IM-001) and the Java exporter is `needs-review` (Q-IM-003) — consistent with this walkthrough's own readiness notes. Ten of the 17 rules do not apply to this scenario (no must-have requirements, no deployment architecture, no AI agents). See `docs/reference/QUALITY_RULES.md`.
