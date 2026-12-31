@@ -126,11 +126,22 @@ td { padding: 0.5rem 0.7rem; border-top: 1px solid var(--border); vertical-align
 
 .empty-note { color: var(--text-muted); font-style: italic; }
 
+.q-overview { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+.q-muted { color: var(--text-muted); font-size: 0.8rem; }
+.q-findings { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.75rem; }
+.q-finding { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.9rem; }
+.q-finding p { margin: 0.3rem 0; }
+.q-finding-head { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 0.3rem; }
+.q-dl { display: grid; gap: 0.4rem; margin: 0.4rem 0 0; }
+.q-dl dt { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.q-dl dd { margin: 0; font-size: 0.85rem; }
+.q-recs { padding-left: 1.2rem; display: grid; gap: 0.6rem; }
+
 .report-footer { text-align: center; padding: 2rem; font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: 2rem; }
 
 @media print {
   .backlog-toolbar, .tabs { display: none; }
-  #panel-capabilities[hidden], #panel-backlog[hidden] { display: block !important; }
+  #panel-capabilities[hidden], #panel-backlog[hidden], #panel-quality[hidden] { display: block !important; }
   .capability-card, details { break-inside: avoid; }
   a { color: inherit; text-decoration: none; }
   body { background: #fff; color: #000; }
@@ -149,9 +160,9 @@ td { padding: 0.5rem 0.7rem; border-top: 1px solid var(--border); vertical-align
   </div>
   <dl class="meta-grid">
     <div><dt>Source</dt><dd><code>appointment-automation-ai.md</code></dd></div>
-    <div><dt>Framework</dt><dd>Stitchfy v2.2.1</dd></div>
+    <div><dt>Framework</dt><dd>Stitchfy v2.3.0</dd></div>
     <div><dt>Blueprint schema</dt><dd>v1.0</dd></div>
-    <div><dt>Generated</dt><dd>Sep 14, 2026, 10:40 PM</dd></div>
+    <div><dt>Generated</dt><dd>Nov 10, 2026, 8:43 AM</dd></div>
   </dl>
   <p class="goal-summary">Customers can request appointments and get routine questions answered at any time</p>
 </header>
@@ -165,6 +176,7 @@ td { padding: 0.5rem 0.7rem; border-top: 1px solid var(--border); vertical-align
 <div class="tabs" role="tablist" aria-label="Solution report views">
   <button type="button" role="tab" id="tab-capabilities" aria-selected="true" aria-controls="panel-capabilities">Capabilities</button>
   <button type="button" role="tab" id="tab-backlog" aria-selected="false" aria-controls="panel-backlog">Implementation Backlog (34)</button>
+  <button type="button" role="tab" id="tab-quality" aria-selected="false" aria-controls="panel-quality">Architecture Quality</button>
 </div>
 
 <section id="panel-capabilities" role="tabpanel" aria-labelledby="tab-capabilities">
@@ -1166,6 +1178,99 @@ td { padding: 0.5rem 0.7rem; border-top: 1px solid var(--border); vertical-align
 </div>
 </section>
 
+<section id="panel-quality" role="tabpanel" aria-labelledby="tab-quality" hidden>
+<h2>Architecture Quality</h2>
+
+<div class="q-overview">
+  <div class="stat-tile"><span class="stat-value">62.5 / 100</span><span class="stat-label">Quality score</span></div>
+  <div class="stat-tile"><span class="stat-value">95.83%</span><span class="stat-label">Evidence coverage</span></div>
+  <div class="stat-tile"><span class="stat-value"><span class="pill pill-warning">needs-review</span></span><span class="stat-label">Quality gate</span></div>
+  <div class="stat-tile"><span class="stat-value">quality-policy.v1</span><span class="stat-label">Scoring policy</span></div>
+</div>
+<div class="card-block"><h4>What this means</h4>
+  <ul><li>The score of 62.5/100 describes the completeness and consistency of the proposed architecture specification, based on 95.83% evidence coverage.</li><li>The assessment is deterministic and uses no language model; it does not establish that the solution is secure, compliant or production-ready.</li></ul>
+  <h4>Why this gate status</h4>
+  <ul><li>Overall score 62.5 is below the pass threshold of 85.</li><li>4 applicable rule(s) reported warning, failure or unknown: Q-IM-001, Q-OP-002, Q-TR-001, Q-TR-002.</li></ul>
+  <p class="q-muted">The score describes the completeness and consistency of a proposed architecture specification. A <code>pass</code> gate is not an approval to deploy.</p>
+</div>
+
+<h3>Dimensions</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th scope="col">Dimension</th><th scope="col">Status</th><th scope="col">Score</th><th scope="col">Evidence coverage</th><th scope="col">Policy weight</th><th scope="col">Notes</th></tr></thead>
+  <tbody><tr><td>Requirements &amp; Traceability</td><td><span class="pill pill-warning">partially-evaluated</span></td><td>70</td><td>83.33%</td><td>25%</td><td>1 applicable rule(s) could not be evaluated for lack of evidence; the score covers 83.33% of the applicable rule weight.</td></tr><tr><td>Architecture Completeness</td><td><span class="pill pill-positive">scored</span></td><td>100</td><td>100.00%</td><td>25%</td><td>All applicable rules were evaluated.</td></tr><tr><td>Security &amp; Governance</td><td><span class="pill pill-positive">scored</span></td><td>100</td><td>100.00%</td><td>20%</td><td>All applicable rules were evaluated.</td></tr><tr><td>Operational Readiness</td><td><span class="pill pill-positive">scored</span></td><td>0</td><td>100.00%</td><td>15%</td><td>All applicable rules were evaluated.</td></tr><tr><td>Implementation Readiness</td><td><span class="pill pill-positive">scored</span></td><td>0</td><td>100.00%</td><td>15%</td><td>All applicable rules were evaluated.</td></tr></tbody>
+</table></div>
+
+<h3>Critical and major findings</h3>
+<ul class="q-findings"><li class="q-finding" id="finding-QF-Q-IM-001-INT-001">
+    <div class="q-finding-head"><code>QF-Q-IM-001-INT-001</code> <span class="pill pill-negative">major</span> <span class="pill pill-negative">confirmed deficiency</span></div>
+    <strong>Integration INT-001 lacks data contracts</strong>
+    <p>Integration INT-001 (The booking system checks and reserves availability in Google Calendar.) defines no data contracts, so its contract cannot be implemented from this specification (status: needs-review, 2 open information gap(s)).</p>
+    <dl class="q-dl">
+      <div><dt>Recommended action</dt><dd>Obtain the missing data contracts for INT-001 (operations, request/response payloads) from the system owner and add them to the integration requirements.</dd></div>
+      <div><dt>Resolved when</dt><dd>Integration INT-001 defines at least one operation and one data contract.</dd></div>
+      <div><dt>Supporting references</dt><dd><span class="chip-list"><a class="chip" href="#entity-INT-001" title="architecture: integration"><code>INT-001</code></a></span></dd></div>
+    </dl>
+  </li><li class="q-finding" id="finding-QF-Q-OP-002-NO-UNITS">
+    <div class="q-finding-head"><code>QF-Q-OP-002-NO-UNITS</code> <span class="pill pill-negative">major</span> <span class="pill pill-negative">confirmed deficiency</span></div>
+    <strong>Deployment architecture defines no deployment unit</strong>
+    <p>The deployment architecture was generated but contains no deployment unit, so there is nothing to implement or review.</p>
+    <dl class="q-dl">
+      <div><dt>Recommended action</dt><dd>Provide the runtime components (web frontend, API, worker, workflow runtime, ...) the solution needs in the deployment requirements, then regenerate the architecture.</dd></div>
+      <div><dt>Resolved when</dt><dd>The deployment architecture lists at least one deployment unit traced to the solution&#39;s workflows, integrations or agents.</dd></div>
+      <div><dt>Supporting references</dt><dd><span class="dash">—</span></dd></div>
+    </dl>
+  </li></ul>
+<details class="appendix"><summary>Minor and informational findings (2)</summary><ul class="q-findings"><li class="q-finding" id="finding-QF-Q-TR-001-REQ-002">
+    <div class="q-finding-head"><code>QF-Q-TR-001-REQ-002</code> <span class="pill pill-warning">minor</span> <span class="pill pill-negative">confirmed deficiency</span></div>
+    <strong>REQ-002 is only referenced by a capability plan</strong>
+    <p>Must-have requirement REQ-002 appears in a capability plan (automation) but no generated architecture entity references it, so its realization cannot be verified.</p>
+    <dl class="q-dl">
+      <div><dt>Recommended action</dt><dd>Review REQ-002 and reference it from the workflow, integration, control or telemetry specification that implements it, or add that specification if it is missing.</dd></div>
+      <div><dt>Resolved when</dt><dd>At least one generated architecture entity references REQ-002 outside of a capability plan.</dd></div>
+      <div><dt>Supporting references</dt><dd><span class="chip-list"><a class="chip" href="#entity-REQ-002" title="evidence: requirement"><code>REQ-002</code></a></span></dd></div>
+    </dl>
+  </li><li class="q-finding" id="finding-QF-Q-TR-001-REQ-004">
+    <div class="q-finding-head"><code>QF-Q-TR-001-REQ-004</code> <span class="pill pill-warning">minor</span> <span class="pill pill-negative">confirmed deficiency</span></div>
+    <strong>REQ-004 is only referenced by a capability plan</strong>
+    <p>Must-have requirement REQ-004 appears in a capability plan (ai) but no generated architecture entity references it, so its realization cannot be verified.</p>
+    <dl class="q-dl">
+      <div><dt>Recommended action</dt><dd>Review REQ-004 and reference it from the workflow, integration, control or telemetry specification that implements it, or add that specification if it is missing.</dd></div>
+      <div><dt>Resolved when</dt><dd>At least one generated architecture entity references REQ-004 outside of a capability plan.</dd></div>
+      <div><dt>Supporting references</dt><dd><span class="chip-list"><a class="chip" href="#entity-REQ-004" title="evidence: requirement"><code>REQ-004</code></a></span></dd></div>
+    </dl>
+  </li></ul></details>
+
+<h3>Prioritized recommendations</h3>
+<ol class="q-recs"><li><code>QR-Q-IM-001-INT-001</code> <span class="pill pill-negative">major</span> <strong>Specify the contract of integration INT-001</strong>
+    <div>Obtain the missing data contracts for INT-001 (operations, request/response payloads) from the system owner and add them to the integration requirements.</div>
+    <div class="q-muted">Why: An integration without operations or data contracts gives a developer nothing to implement. · Verify: Integration INT-001 defines at least one operation and one data contract.</div></li><li><code>QR-Q-OP-002-NO-UNITS</code> <span class="pill pill-negative">major</span> <strong>Identify the deployable units</strong>
+    <div>Provide the runtime components (web frontend, API, worker, workflow runtime, ...) the solution needs in the deployment requirements, then regenerate the architecture.</div>
+    <div class="q-muted">Why: Deployment planning requires at least the units that will be deployed. · Verify: The deployment architecture lists at least one deployment unit traced to the solution&#39;s workflows, integrations or agents.</div></li></ol>
+<details class="appendix"><summary>All recommendations (4)</summary><ol class="q-recs"><li><code>QR-Q-IM-001-INT-001</code> <span class="pill pill-negative">major</span> <strong>Specify the contract of integration INT-001</strong>
+    <div>Obtain the missing data contracts for INT-001 (operations, request/response payloads) from the system owner and add them to the integration requirements.</div>
+    <div class="q-muted">Why: An integration without operations or data contracts gives a developer nothing to implement. · Verify: Integration INT-001 defines at least one operation and one data contract.</div></li><li><code>QR-Q-OP-002-NO-UNITS</code> <span class="pill pill-negative">major</span> <strong>Identify the deployable units</strong>
+    <div>Provide the runtime components (web frontend, API, worker, workflow runtime, ...) the solution needs in the deployment requirements, then regenerate the architecture.</div>
+    <div class="q-muted">Why: Deployment planning requires at least the units that will be deployed. · Verify: The deployment architecture lists at least one deployment unit traced to the solution&#39;s workflows, integrations or agents.</div></li><li><code>QR-Q-TR-001-REQ-002</code> <span class="pill pill-warning">minor</span> <strong>Link REQ-002 to the architecture element that realizes it</strong>
+    <div>Review REQ-002 and reference it from the workflow, integration, control or telemetry specification that implements it, or add that specification if it is missing.</div>
+    <div class="q-muted">Why: Capability plans record what a capability considered; only a reference from a generated entity shows the requirement shaped the architecture. · Verify: At least one generated architecture entity references REQ-002 outside of a capability plan.</div></li><li><code>QR-Q-TR-001-REQ-004</code> <span class="pill pill-warning">minor</span> <strong>Link REQ-004 to the architecture element that realizes it</strong>
+    <div>Review REQ-004 and reference it from the workflow, integration, control or telemetry specification that implements it, or add that specification if it is missing.</div>
+    <div class="q-muted">Why: Capability plans record what a capability considered; only a reference from a generated entity shows the requirement shaped the architecture. · Verify: At least one generated architecture entity references REQ-004 outside of a capability plan.</div></li></ol></details>
+
+<h3>Rules that could not be evaluated (insufficient evidence)</h3>
+<div class="table-wrap"><table>
+    <thead><tr><th scope="col">Rule</th><th scope="col">Status</th><th scope="col">Severity</th><th scope="col">Weight</th><th scope="col">Rationale</th></tr></thead>
+    <tbody><tr><td><code>Q-TR-002</code> Acceptance criteria coverage</td><td><span class="pill pill-neutral">unknown</span></td><td><span class="pill pill-warning">minor</span></td><td>1</td><td>4 must-have requirement(s) exist, but no requirement in the blueprint defines acceptance criteria, so a missing criterion cannot be told apart from criteria the pipeline never captures (the v2.2 requirement extractor does not populate acceptanceCriteria from Markdown).</td></tr></tbody></table></div>
+<h3>Assessed rules</h3>
+<div class="table-wrap"><table>
+    <thead><tr><th scope="col">Rule</th><th scope="col">Status</th><th scope="col">Severity</th><th scope="col">Weight</th><th scope="col">Rationale</th></tr></thead>
+    <tbody><tr><td><code>Q-TR-001</code> Required requirement traceability</td><td><span class="pill pill-warning">warning</span></td><td><span class="pill pill-negative">major</span></td><td>3</td><td>4 must-have requirement(s): 2 traced to architecture entities, 2 only in capability plans, 0 without any link. Needs attention: REQ-002, REQ-004.</td></tr><tr><td><code>Q-TR-003</code> Reference integrity</td><td><span class="pill pill-positive">pass</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>231 reference(s) inspected: 132 resolved, 0 dangling, 99 unverifiable (entity kinds the blueprint does not carry).</td></tr><tr><td><code>Q-AC-001</code> Selected capability execution</td><td><span class="pill pill-positive">pass</span></td><td><span class="pill pill-negative">critical</span></td><td>3</td><td>All 7 capability(ies) selected by the solution plan executed successfully.</td></tr><tr><td><code>Q-AC-002</code> Capability output consistency</td><td><span class="pill pill-positive">pass</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>8 execution/section check(s) are mutually consistent.</td></tr><tr><td><code>Q-AC-003</code> Blocking information gaps</td><td><span class="pill pill-positive">pass</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>1 information gap(s) recorded; none is blocking.</td></tr><tr><td><code>Q-AC-004</code> Explicit requirement coverage</td><td><span class="pill pill-positive">pass</span></td><td><span class="pill pill-warning">minor</span></td><td>1</td><td>All 2 explicit integration/automation/ai requirement(s) have a matching architecture section.</td></tr><tr><td><code>Q-SG-002</code> Sensitive-data protection</td><td><span class="pill pill-positive">pass</span></td><td><span class="pill pill-negative">major</span></td><td>3</td><td>2 sensitive-data subject(s): 2 with a documented protection specification, 0 without; 0 specified without stating controls.</td></tr><tr><td><code>Q-SG-003</code> AI tool authorization</td><td><span class="pill pill-positive">pass</span></td><td><span class="pill pill-negative">major</span></td><td>3</td><td>1 AI tool(s) inspected; 0 without a documented authorization boundary (0 with write/notify side effects).</td></tr><tr><td><code>Q-SG-004</code> Human approval coverage</td><td><span class="pill pill-positive">pass</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>2 required human approval(s) checked; 0 not represented in the architecture, 0 governance detail(s) missing.</td></tr><tr><td><code>Q-OP-002</code> Deployment coverage</td><td><span class="pill pill-negative">fail</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>Deployment architecture has 0 deployment units (status: needs-review).</td></tr><tr><td><code>Q-IM-001</code> Integration contract readiness</td><td><span class="pill pill-negative">fail</span></td><td><span class="pill pill-negative">major</span></td><td>3</td><td>1 integration(s) checked; 1 cannot be implemented as specified, 0 have open points.</td></tr></tbody></table></div>
+<details class="appendix"><summary>Rules that do not apply to this solution (5)</summary><div class="table-wrap"><table>
+    <thead><tr><th scope="col">Rule</th><th scope="col">Status</th><th scope="col">Severity</th><th scope="col">Weight</th><th scope="col">Rationale</th></tr></thead>
+    <tbody><tr><td><code>Q-SG-001</code> Security requirement coverage</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>No explicit requirement is classified as security.</td></tr><tr><td><code>Q-OP-001</code> Observability coverage</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>The observability plan records no explicit operational requirement.</td></tr><tr><td><code>Q-OP-003</code> Reliability coverage</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="pill pill-warning">minor</span></td><td>2</td><td>No reliability need is declared by integrations or resilience requirements.</td></tr><tr><td><code>Q-IM-002</code> Modernization planning</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>The solution has no modernization requirement.</td></tr><tr><td><code>Q-IM-003</code> Exporter readiness</td><td><span class="pill pill-neutral">not-applicable</span></td><td><span class="pill pill-negative">major</span></td><td>2</td><td>No implementation exporter produced a bundle.</td></tr></tbody></table></div></details>
+
+<details class="appendix"><summary>Limitations</summary><ul><li>The score describes the completeness and consistency of a proposed architecture specification. It is not a measurement of any implemented or deployed system.</li><li>A high score does not imply that the solution is secure, compliant with any regulation or standard, or production-ready.</li><li>The absence of findings does not prove architectural quality: rules only evaluate conditions that the blueprint&#39;s structured data can demonstrate.</li><li>Rules that depend on keyword-classified requirement types report potential issues for human review, never confirmed deficiencies.</li><li>Dimension weights and thresholds are an initial project policy, not an industry-certified standard.</li><li>Evidence the blueprint does not carry (for example goals, desired outcomes and data entities) cannot be resolved by the evaluator and is reported as unverifiable rather than as an error.</li><li>Findings and recommendations are decision-support information for human reviewers; they are never an approval to deploy.</li><li>Two assessments are comparable only when their policyVersion, the version of every rule (ruleVersion) and the set of applicable rules all match; a change in any of these can move a score without any change to the architecture.</li></ul></details>
+</section>
+
 
 <section class="appendix" aria-labelledby="artifacts-heading">
   <h2 id="artifacts-heading">Generated Artifacts</h2>
@@ -1201,7 +1306,7 @@ td { padding: 0.5rem 0.7rem; border-top: 1px solid var(--border); vertical-align
 </details>
 </main>
 <footer class="report-footer">
-  <p>Generated by Stitchfy v2.2.1 — this report is a presentation of <code>blueprints/solution-blueprint.v1.json</code>, not a separate source of truth.</p>
+  <p>Generated by Stitchfy v2.3.0 — this report is a presentation of <code>blueprints/solution-blueprint.v1.json</code>, not a separate source of truth.</p>
 </footer>
 <script>
 (function () {

@@ -29,6 +29,7 @@ Do not invent additional deprecated fields where none exist — this policy curr
 - Adding a new optional field to any existing section.
 - Adding new optional artifact metadata.
 - Adding an entirely new, optional capability section (the pattern every capability from Phase 3 onward already follows).
+- Adding an optional cross-cutting section. Applied in v2.3.0: `SolutionBlueprint.quality` (the Architecture Quality Assessment) was added this way, with `schemaVersion` unchanged at `"1.0"` and a contract test proving every pre-existing serialized field is byte-identical (`tests/contracts/quality.contract.test.ts`).
 
 **Requires careful compatibility review before shipping** (not a hard block, but must be a deliberate decision, not an incidental one):
 - Adding a new enum/union value to an existing closed type (see "Enum evolution policy" below).

@@ -11,6 +11,7 @@
 import type { EvidenceReference } from "../../core/contracts/evidence.js";
 import type { ArchitectureReference } from "../../core/contracts/architecture-reference.js";
 import type { CodebaseEvidenceReference } from "../../analysis/codebase/contracts/codebase-evidence.types.js";
+import type { QualityReportView } from "./quality-view.js";
 
 export interface ReportEvidenceRef {
   kind: "discovery" | "codebase" | "architecture";
@@ -147,6 +148,8 @@ export interface SolutionReportProjection {
   entityIndex: Record<string, EntityIndexEntry>;
   /** Verbatim from SolutionPlan.unresolvedGaps — surfaced separately since it's a named blueprint concept. */
   unresolvedGapIds: string[];
+  /** Present only when the blueprint carries a persisted `quality` section (framework v2.3.0+). */
+  quality?: QualityReportView;
 }
 
 // Re-exported for convenience in downstream modules that only need the wire shape.

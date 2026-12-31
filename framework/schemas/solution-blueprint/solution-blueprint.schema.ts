@@ -29,6 +29,7 @@ import {
   TraceabilityLinkSchema,
 } from "../discovery/discovery-result.schema.js";
 import { CapabilityAssessmentSchema, SolutionPlanSchema } from "../planning/planning.schema.js";
+import { ArchitectureQualityAssessmentSchema } from "../../quality/schemas/architecture-quality.schema.js";
 
 // ─── project (reused shape from blueprint.schema.ts, kept local since that
 // file doesn't export its ProjectSchema) ───────────────────────────────────
@@ -108,6 +109,7 @@ export const SolutionBlueprintSchema = z.object({
   risks: z.array(RiskAssessmentSchema).optional(),
   artifacts: z.array(ImplementationArtifactSchema).optional(),
   qa: SolutionQASchema.optional(),
+  quality: ArchitectureQualityAssessmentSchema.optional(),
 });
 
 export type SolutionBlueprintValidationSuccess = {
