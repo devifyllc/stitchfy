@@ -3,7 +3,7 @@
 Traces `examples/reference/order-platform.md` through the chain
 `business requirement → integration → security → observability →
 deployment architecture → REST TypeScript exporter`, using real IDs from an
-actual run. See `docs/reference/END_TO_END.md` for the general 8-step
+actual run. See `docs/reference/END_TO_END.md` for the general 9-step
 pipeline and artifact taxonomy this walkthrough assumes.
 
 ```bash
@@ -86,3 +86,7 @@ in this pipeline or in `npm run reference:validate`. The generated
 and deploy — see `docs/architecture/ROADMAP.md`'s Phase 5.5B (Runtime
 Integration Providers, deferred) and Phase 7C (Cloud/Observability Export &
 Runtime Provider Adapters, deferred).
+
+## Architecture quality (v2.3.0)
+
+`output/reference/order-platform/reports/architecture-quality.md` — `quality-policy.v1`: **score 72.5 / 100, evidence coverage 94.79 %, gate `needs-review`**. Reported weaknesses of the *specification*: `REQ-001`, `REQ-002` and `REQ-006` have no architecture linkage (Q-TR-001); `REQ-006` is an explicit operational requirement that the observability architecture does not reference (Q-OP-001); the resilience requirement has no explicit strategy (Q-OP-003); the integration contract still has open points (Q-IM-001). The REST exporter reports `ready` (Q-IM-003) — which, as above, means a reviewable proposal exists, not that anything is implemented or verified. Acceptance criteria are not captured from Markdown in v2.2, so Q-TR-002 is `unknown` rather than a finding. See `docs/reference/QUALITY_RULES.md`.

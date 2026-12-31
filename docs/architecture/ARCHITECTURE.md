@@ -1774,3 +1774,7 @@ output directly (see above), so no orchestration change was needed for
 cross-capability data to flow.
 
 See `docs/architecture/ROADMAP.md` for what comes next.
+
+## Architecture Quality (v2.3.0)
+
+A cross-cutting stage after structural validation: `framework/quality/` evaluates the completed `SolutionBlueprint` with deterministic rules and stores the result in the optional `blueprint.quality` section. It is **not** a capability (never selected by requirements, never re-executes capabilities). Design, rule interface, scoring and limitations: [ARCHITECTURE_QUALITY.md](ARCHITECTURE_QUALITY.md); decision record: [ADR-005](decisions/ADR-005-architecture-quality-engine.md).

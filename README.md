@@ -2,16 +2,31 @@
 
 **A framework that turns structured Markdown requirements into traceable solution architecture, plus artifacts your team can start building from.**
 
-[![Version](https://img.shields.io/badge/version-2.2.1-brightgreen.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-2.3.0-brightgreen.svg)](package.json)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D18-green.svg)](package.json)
 [![Next.js](https://img.shields.io/badge/Next.js-14-black.svg)](https://nextjs.org)
 
 ---
 
+## What's new in v2.3.0: Architecture Quality Assessment
+
+Stitchfy used to validate that a generated blueprint is *structurally* correct. v2.3.0 also evaluates whether the **proposed architecture is complete, consistent and traceable**, deterministically, with no LLM and no API key.
+
+- **Automatic.** Every successful `npm run solution` run now scores and gates the blueprint it produced and stores the result in the optional `quality` section of `solution-blueprint.v1.json` (blueprint schema stays `1.0`).
+- **Explainable.** 17 rules across 5 dimensions; an optional 0–100 score that is *not reported* when evidence coverage is below 75 %; a four-state quality gate (`pass`, `needs-review`, `blocked`, `insufficient-evidence`); findings with supporting references, deterministic recommendations with verification criteria, and an explicit list of rules that did not apply or could not be evaluated.
+- **New command.** `npm run quality:assess -- --blueprint <file> [--output <dir>] [--strict]` assesses any existing blueprint read-only. `--strict` exits `2` unless the gate is `pass`; `npm run solution` itself never fails because of a quality finding.
+- **New reports.** `reports/architecture-quality.json`, `reports/architecture-quality.md`, and an **Architecture Quality** tab in `solution-report.html`.
+- **Not an approval.** The score describes the completeness and consistency of a *specification*. It is not evidence that a solution is secure, compliant or production-ready, and a `pass` gate is not approval to deploy.
+- **Compatibility.** Additive only. Existing blueprints stay valid; no existing CLI flag, capability or contract changed. The new contracts are **CANDIDATE** (not yet STABLE) and the TypeScript rule API is **EXPERIMENTAL**.
+
+Read more: [release notes](docs/releases/2.3.0.md) · [design](docs/architecture/ARCHITECTURE_QUALITY.md) · [rule catalog](docs/reference/QUALITY_RULES.md) · [scoring policy](docs/reference/QUALITY_SCORING.md) · [ADR-005](docs/architecture/decisions/ADR-005-architecture-quality-engine.md) · [changelog](CHANGELOG.md).
+
+---
+
 ## What is Stitchfy?
 
-Stitchfy is an open source framework. Give it a plain Markdown file describing a business (its goals, processes, systems, and requirements), and it generates a structured, traceable solution architecture: which capabilities apply, what each one specifies, and, where a real exporter exists, scaffolding a team can review and build from.
+Stitchfy is an open source solution-engineering framework. Give it a plain Markdown file describing a business (its goals, processes, systems, and requirements), and it generates a structured, traceable solution architecture: which capabilities apply, what each one specifies, and, where a real exporter exists, scaffolding a team can review and build from.
 
 It supports:
 
@@ -23,6 +38,7 @@ It supports:
 - **Security and governance architecture.** Requirements, trust boundaries, and risk assessment, derived from real integration, data, and workflow evidence.
 - **Observability architecture.** Signals, alerts, and operational objectives that cite real architecture entities, with no fabricated thresholds.
 - **Cloud and deployment architecture.** A vendor neutral deployment topology that never assumes a provider unless one is explicitly stated.
+- **Architecture quality assessment** *(new in v2.3.0)*. A deterministic, explainable evaluation of the generated blueprint: requirements traceability, completeness, security and governance coverage, operational and implementation readiness, an optional 0–100 score with explicit evidence coverage, and a machine-readable quality gate. No LLM, no API key.
 - **Legacy modernization architecture.** Assessment and migration strategy, optionally enriched with read only local repository evidence, plus a `generic-java-replatform` export adapter that proposes (and never applies) a migration recipe.
 
 Each of the eight capabilities beyond the website is **selected**, not always run. A planning stage checks every registered capability against structured evidence in the input document (an explicit `## Deployment Requirements` section, an explicit REST integration, an explicit `## AI Agent Needs` section, and so on) before any of them execute, and records why each one was or wasn't chosen. Look in `output/reference/<scenario>/reports/solution-plan.md` after running any example to see that reasoning. Stitchfy never blindly runs every capability on every input, and most of the pipeline is fully deterministic: no AI or LLM call is required anywhere in the solution architecture pipeline. (See "OpenAI Integration" below for the one optional exception, in the website blueprint pipeline.)
@@ -59,6 +75,9 @@ Validated Solution Architecture  (SolutionBlueprint)
         ↓
 Optional Exporters / Codebase Evidence
    (generic-rest-typescript, generic-java-replatform, read-only repo analysis)
+        ↓
+Architecture Quality Assessment  (deterministic rules → score, evidence coverage,
+   findings, recommendations, quality gate — stored in `blueprint.quality`)
 ```
 
 Not every capability executes on every input. Only the ones structured evidence actually supports do. See `docs/reference/CAPABILITY_MATRIX.md` for exactly which capability fires on each of the three canonical references.
@@ -102,13 +121,13 @@ Produces, under the output directory (`output/` by default):
 | `context/` | `business-context.json`, the derived `BusinessContext` |
 | `blueprints/` | `solution-blueprint.v1.json`, the full validated `SolutionBlueprint` and the canonical machine readable contract |
 | `artifacts/` | Generated JSON and Markdown for each capability, plus any exporter scaffolding |
-| `reports/` | `solution-plan.md` (why each capability was selected) and `solution-report.html` (the same blueprint, explained for a human reader) |
+| `reports/` | `solution-plan.md` (why each capability was selected), `solution-report.html` (the same blueprint, explained for a human reader, now with an **Architecture Quality** tab), and `architecture-quality.json` / `architecture-quality.md` (the quality assessment) |
 
 `solution-blueprint.v1.json` is the canonical contract, but it's also a large, deeply nested JSON document spanning all eight capabilities, not something anyone should have to read in a text editor to understand what Stitchfy produced. `solution-report.html` exists for exactly that: a purely presentational, human readable explanation of the same blueprint, meant to be opened directly in a browser. It's generated automatically at the end of every `npm run solution` run, no extra flag needed, and it never redefines or recomputes anything: every status, count, risk, and recommendation shown in it is read straight from that run's `solution-blueprint.v1.json`.
 
 Every run writes its own copy into its own output directory, so there's no single shared report: each of the three canonical reference scenarios gets one (`output/reference/appointment-automation-ai/reports/solution-report.html`, `output/reference/order-platform/reports/solution-report.html`, `output/reference/legacy-java-modernization/reports/solution-report.html`), and so does any custom run, at `<your-output-dir>/reports/solution-report.html`. See `docs/architecture/ARCHITECTURE.md` ("Solution Report") for how it relates to the JSON contract and to the exporters specific to each capability.
 
-See `docs/reference/END_TO_END.md` for the full 8 step pipeline walkthrough, `docs/reference/CAPABILITY_MATRIX.md` for real per scenario capability coverage, and `examples/reference/README.md` for all three canonical scenarios, including the two optional flags used by the legacy modernization scenario (`--codebase`/`--system-id` and `--modernization-export`). Run all three, plus semantic validation, at once with `npm run reference:validate`.
+See `docs/reference/END_TO_END.md` for the full 9 step pipeline walkthrough, `docs/reference/CAPABILITY_MATRIX.md` for real per scenario capability coverage, and `examples/reference/README.md` for all three canonical scenarios, including the two optional flags used by the legacy modernization scenario (`--codebase`/`--system-id` and `--modernization-export`). Run all three, plus semantic validation, at once with `npm run reference:validate`.
 
 ---
 
@@ -220,6 +239,30 @@ output/blueprint/website-blueprint.v1.json
                                               output/reports/final-report.html
 ```
 
+### Architecture quality assessment (new in v2.3.0)
+
+Every successful `npm run solution` run also evaluates the blueprint it just produced and stores the result in the optional `quality` section of `solution-blueprint.v1.json` (the blueprint schema stays `1.0`). It reports:
+
+- an optional **0–100 score** (shown as *not available* when evidence is insufficient — a number is never invented), with the **evidence coverage** behind it;
+- a **quality gate**: `pass`, `needs-review`, `blocked` or `insufficient-evidence`;
+- per-dimension results (Requirements & Traceability, Architecture Completeness, Security & Governance, Operational Readiness, Implementation Readiness);
+- findings with their supporting references, and deterministic, reviewable recommendations with verification criteria;
+- which rules ran, which did **not apply**, and which **could not be evaluated**.
+
+Re-assess any existing blueprint, without regenerating anything and without modifying it:
+
+```bash
+npm run quality:assess -- --blueprint output/blueprints/solution-blueprint.v1.json
+npm run quality:assess -- --blueprint path/to/blueprint.json --output path/to/reports
+npm run quality:assess -- --blueprint path/to/blueprint.json --strict   # CI: exit 2 unless the gate is "pass"
+```
+
+Exit codes: `0` assessment completed (with `--strict`: gate is `pass`), `1` invalid input or execution failure, `2` `--strict` only — assessed, but the gate is not `pass`. A non-passing gate **never** makes `npm run solution` fail.
+
+> The score describes the completeness and consistency of a *proposed architecture specification*. It is not a measurement of an implemented system, a high score does not mean a solution is secure, compliant or production-ready, and a `pass` gate is not an approval to deploy. Two assessments are comparable only when the scoring policy version, every rule version and the set of applicable rules match.
+
+Details: [ARCHITECTURE_QUALITY.md](docs/architecture/ARCHITECTURE_QUALITY.md) (design, evidence resolution, extending the rule set), [QUALITY_RULES.md](docs/reference/QUALITY_RULES.md) (every rule), [QUALITY_SCORING.md](docs/reference/QUALITY_SCORING.md) (maths, thresholds, limitations). Known limitations (keyword-classified requirement types, no acceptance criteria captured from Markdown, unserialized goals/outcomes) are listed in the [release notes](docs/releases/2.3.0.md).
+
 ---
 
 ## Commands
@@ -233,6 +276,7 @@ output/blueprint/website-blueprint.v1.json
 | `npm run solution -- --input path/to/file.md --codebase path/to/repo --system-id SYS-001` | Also run read only repository evidence analysis, mapped to one explicit system |
 | `npm run solution -- ... --modernization-export generic-java-replatform` | Also generate a modernization migration recipe (requires `--codebase` and `--system-id`; it never runs without this explicit flag) |
 | `npm run analyze:codebase -- --path path/to/repo` | Standalone repository inventory, with no solution or system mapping required |
+| `npm run quality:assess -- --blueprint path/to/solution-blueprint.v1.json` | Assess the architecture quality of an existing blueprint (read only; `--output <dir>`, `--strict`) |
 | `npm run reference:validate` | Run all three canonical reference solutions and check them against semantic invariants |
 
 ### Website Generation
@@ -502,6 +546,7 @@ Every capability in this framework generates a **specification or proposal**, ne
 - Cloud provisioning: `CloudArchitecture` never creates a server, container, or billable resource, and no cloud SDK, Terraform, or CloudFormation call exists
 - Monitoring provider deployment: `ObservabilityArchitecture` never configures a real Datadog, Grafana, CloudWatch, or similar instance
 - Automatic patching or source code transformation: `ModernizationExportBundle` is a reviewable proposal, and no source file is ever written to
+- Deployment approval or compliance certification: the architecture quality score and gate (v2.3.0) are decision support for human reviewers about a *specification*; they never certify security, regulatory compliance or production readiness
 
 See `docs/reference/END_TO_END.md`'s "Artifact taxonomy" for the full architecture/evidence/scaffolding/runtime layering, and `docs/architecture/ROADMAP.md` for the specific deferred tracks (Runtime Integration Providers, AI Agent Runtime, Cloud/Observability Runtime Providers, Reviewed Source Transformation) that would eventually fill the runtime layer.
 
@@ -556,7 +601,7 @@ vercel --prebuilt output/stitch-site
 
 Stitchfy began as a website only generator and grew into the broader solution engineering framework described above: website generation became one capability among eight, selected through a capability registry rather than hardcoded into the pipeline. The website pipeline documented earlier in this README hasn't changed and still works exactly as described. See [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) for the full design rationale and [docs/architecture/ROADMAP.md](docs/architecture/ROADMAP.md) for the phase by phase history and what's still deferred.
 
-Stitchfy has completed an Architecture Stabilization / Release Candidate review (RC1) and a Stable Contract Promotion review (RC2). [docs/architecture/PUBLIC_CONTRACTS.md](docs/architecture/PUBLIC_CONTRACTS.md) classifies what's stable versus experimental, [docs/architecture/COMPATIBILITY.md](docs/architecture/COMPATIBILITY.md) defines the compatibility and deprecation policy, and [docs/architecture/RELEASE_CANDIDATE.md](docs/architecture/RELEASE_CANDIDATE.md) has the full result, gate by gate. Upgrading from an earlier version? See [docs/releases/2.2.0.md](docs/releases/2.2.0.md) and [docs/releases/UPGRADING_FROM_2_1.md](docs/releases/UPGRADING_FROM_2_1.md).
+Stitchfy has completed an Architecture Stabilization / Release Candidate review (RC1) and a Stable Contract Promotion review (RC2). [docs/architecture/PUBLIC_CONTRACTS.md](docs/architecture/PUBLIC_CONTRACTS.md) classifies what's stable versus experimental, [docs/architecture/COMPATIBILITY.md](docs/architecture/COMPATIBILITY.md) defines the compatibility and deprecation policy, and [docs/architecture/RELEASE_CANDIDATE.md](docs/architecture/RELEASE_CANDIDATE.md) has the full result, gate by gate. Upgrading from an earlier version? See [docs/releases/2.3.0.md](docs/releases/2.3.0.md) (2.2.x → 2.3.0, additive), [docs/releases/2.2.0.md](docs/releases/2.2.0.md) and [docs/releases/UPGRADING_FROM_2_1.md](docs/releases/UPGRADING_FROM_2_1.md).
 
 ### Codebase analysis (advanced)
 
@@ -601,6 +646,7 @@ stitchfy/
 │   │   ├── report-generator.ts   ← Static HTML audit reports (template generator)
 │   │   ├── markdown-parser.ts    ← Parses input/project.md
 │   │   └── blueprint-writer.ts   ← Writes output/blueprint/*.json
+│   ├── quality/                  ← Architecture Quality Engine (v2.3.0): rules, scoring policy, evidence index, reports
 │   ├── schemas/
 │   │   ├── blueprint.types.ts    ← TypeScript interfaces (source of truth)
 │   │   └── blueprint.schema.ts   ← Zod validation + error messages
@@ -620,6 +666,7 @@ stitchfy/
 │   ├── build-site.ts             ← Entry point: npm run build:site (template)
 │   ├── build-site-stitch.ts      ← Entry point: npm run build:site:stitch
 │   ├── audit-site.ts             ← Entry point: npm run audit
+│   ├── quality-assess.ts         ← Entry point: npm run quality:assess
 │   └── validate.ts               ← Entry point: npm run validate
 │
 ├── output/                       ← All generated artifacts (gitignored)
@@ -693,4 +740,4 @@ Copyright 2024–2025 Devify LLC
 
 ---
 
-*Stitchfy v2.2.1, built by [Devify LLC](https://github.com/devifyllc)*
+*Stitchfy v2.3.0, built by [Devify LLC](https://github.com/devifyllc)*

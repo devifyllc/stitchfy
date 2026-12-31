@@ -34,6 +34,7 @@ Governed by `docs/architecture/COMPATIBILITY.md`'s "CLI compatibility policy."
 
 | Contract | Producer | Notes |
 |---|---|---|
+| `SolutionBlueprint.quality` — `ArchitectureQualityAssessment` (`assessmentVersion` `1.0`) and `reports/architecture-quality.json` | `framework/quality/` | CANDIDATE (v2.3.0). Optional, additive section of `SolutionBlueprint` v1 (no schema bump). Deterministic and timestamp-free. Locked by `tests/contracts/quality.contract.test.ts`. The TypeScript API (`ArchitectureQualityRule`, `RuleRegistry`, `EvidenceIndex`, `evaluateArchitectureQuality`) is **EXPERIMENTAL** |
 | Per-capability generated JSON (`*.workflow.json`, `*.integration.json`, `*.agent.json`, `security-architecture.json`, `observability-architecture.json`, `cloud-architecture.json`, `modernization-architecture.json`, ...) | each capability's own `generators/*-artifact.generator.ts` | Deliberately kept CANDIDATE rather than promoted alongside `SolutionBlueprint` — the STABLE promise attaches to the aggregate, giving individual capability models room to evolve additively without each one independently carrying a compatibility burden |
 | `IntegrationExportManifest` v1 (`integration.manifest.json`) | `framework/capabilities/integrations/exporters/generic-rest-typescript/` | `schemaVersion: "1.0"`. **Evaluated for STABLE promotion in RC2 and not promoted** — exactly one concrete exporter implementation exists, exercised by only one of the three canonical references (order-platform), no dedicated contract test yet. Real and useful; not yet proven across enough independent cases |
 | `ModernizationExportManifest` v1 (`modernization.manifest.json`) | `framework/capabilities/modernization/exporters/generic-java-replatform/` | `schemaVersion: "1.0"`. Same reasoning as above — one implementation, one reference scenario (legacy-java-modernization), no dedicated contract test |
@@ -45,6 +46,7 @@ Human-readable Markdown reports generated alongside these (e.g. `*.workflow.md`,
 
 | Command | Flags | Notes |
 |---|---|---|
+| `npm run quality:assess` | `--blueprint <path>`, `--output <dir>` (optional), `--strict` (optional) | CANDIDATE (v2.3.0). Exit `0` completed (with `--strict`: gate `pass`), `1` invalid input / execution failure, `2` `--strict` and gate is not `pass`. Read-only on the input. Locked by `tests/contracts/quality.contract.test.ts` and `tests/quality/quality-reports-cli.test.ts` |
 | `npm run reference:validate` | none — runs the fixed set of 3 canonical scenarios in `tests/reference/reference-solutions.ts` | CANDIDATE, but explicitly a **maintainer/release-verification** command, not an end-user-facing STABLE contract |
 
 See `docs/architecture/COMPATIBILITY.md` "CLI compatibility policy."
@@ -75,6 +77,8 @@ Generators, extractors, planners, validators, `SolutionContext`'s internal field
 **Capability registration order is architecturally meaningful but not a public API.** Later cross-cutting capabilities (Security & Governance, Observability, Cloud, Modernization) read earlier capabilities' already-executed output via `context.capabilityResults` — the order in `default-capabilities.ts` (website, workflow-automation, integrations, ai-agents, security-governance, observability, cloud, modernization) is a real dependency, documented here and in `docs/architecture/ARCHITECTURE.md`, but it is internal orchestration behavior, not something a consumer configures or depends on directly. No `dependsOn`/DAG scheduler exists or is planned for RC1 — the registration-order model has worked for every completed capability phase and nothing has forced a change.
 
 ## ID semantics
+
+**Quality IDs (v2.3.0)** — `QF-<ruleId>-<subject>` (findings) and `QR-<ruleId>-<subject>` (recommendations); the subject fragment is deterministic, case-preserving and injective. Rule ids (`Q-TR-001`, ...) are stable and documented in `docs/reference/QUALITY_RULES.md`. The quality assessment contains no timestamps or random ids.
 
 **Deterministic domain IDs** — sequential counters from `makeIdGenerator(prefix)` (`framework/discovery/shared/section-lookup.ts`), identical across repeated runs of the same input: `REQ-`, `PROC-`, `ACTOR-`, `SYS-`, `DATA-`, `INT-`, `OP-`, `WF-`, `STEP-`, `APPROVAL-`, `AIAGENT-`, `AITOOL-`, `AINEED-`, `DEPLOYUNIT-`, `RUNTIME-`, `CONNECT-`, `CANDIDATE-`, `DELTA-`, `PRESERVE-`, `RECIPE-`, `DEPCHANGE-`, `CFGCHANGE-`, `SRCCHANGE-`, and every other capability-scoped prefix. Safe to use for referential integrity and traceability across a single run.
 

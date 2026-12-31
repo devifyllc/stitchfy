@@ -4,11 +4,11 @@ How a Markdown requirements document becomes a validated solution
 architecture plus reviewable implementation artifacts — illustrated with
 `npm run solution -- --input examples/reference/order-platform.md`. The
 other two canonical references (`docs/reference/APPOINTMENT_AUTOMATION_AI.md`,
-`docs/reference/LEGACY_JAVA_MODERNIZATION.md`) walk the same eight steps for
+`docs/reference/LEGACY_JAVA_MODERNIZATION.md`) walk the same nine steps for
 their own scenarios; this document is the one place the general chain and
 artifact taxonomy live.
 
-## The eight steps
+## The nine steps
 
 **1. Write requirements in Markdown.** A plain `.md` file with structured
 headings Stitchfy recognizes (`## Business`, `## Business Processes`,
@@ -65,7 +65,18 @@ attaches it to `SolutionContext.codebaseAnalysis`, mapped to exactly one
 named system. It is never merged into `DiscoveryResult` — a second,
 independent evidence domain (see `docs/architecture/CODEBASE_ANALYSIS.md`).
 
-**8. Human review remains required before runtime execution or source
+**8. Architecture quality is assessed deterministically (v2.3.0).**
+After the blueprint passes structural validation, `framework/quality/` evaluates it with 17 rules in five
+dimensions and attaches the result as the optional `quality` section. The assessment is a cross-cutting
+stage — not a capability, never selected by requirements, never re-running a capability — and it needs no
+LLM or API key. It yields an optional 0–100 score (withheld when evidence coverage is below 75 %), a quality
+gate (`pass` / `needs-review` / `blocked` / `insufficient-evidence`), findings with supporting references and
+deterministic recommendations, and an explicit list of rules that did not apply or could not be evaluated.
+Reports (`architecture-quality.json`/`.md`, the HTML Architecture Quality tab) are written from the
+*persisted* blueprint. A non-passing gate never fails `npm run solution`; enforcement is opt-in via
+`npm run quality:assess -- --strict`. See `docs/architecture/ARCHITECTURE_QUALITY.md`.
+
+**9. Human review remains required before runtime execution or source
 transformation.** Nothing in this pipeline runs a workflow, calls an
 integration, executes an AI model, provisions cloud infrastructure, or
 modifies a source repository — see "Artifact taxonomy" below for exactly
@@ -92,7 +103,7 @@ Report") for how the two relate.
 
 ## Artifact taxonomy
 
-Four distinct layers — knowing which one a given output belongs to is the
+Four distinct layers (plus the decision-support assessment described below them) — knowing which one a given output belongs to is the
 difference between "this is a proposal" and "this is running software":
 
 ### Architecture artifacts
@@ -116,6 +127,13 @@ evidence). Reviewable and reviewable *only* — see
 `docs/reference/ORDER_PLATFORM.md` and
 `docs/reference/LEGACY_JAVA_MODERNIZATION.md` for the exact runtime
 boundary each one draws.
+
+### Quality assessment (decision support)
+
+`ArchitectureQualityAssessment` (`SolutionBlueprint.quality`) — a deterministic evaluation of how complete,
+consistent and traceable the *proposed* architecture is. It is none of the four layers above: not
+architecture, not engineering evidence, not scaffolding, not runtime. A high score is not evidence that
+anything is secure, compliant or production-ready, and a `pass` gate is not a deployment approval.
 
 ### Runtime
 

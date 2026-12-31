@@ -12,6 +12,8 @@ Only verified items — see "Tech debt vs. deferred scope" below for what's deli
 
 - **No intentional npm library export map.** `package.json` has no `main`/`exports`/`files`/library build. This is a deliberate RC1 scope boundary (see `PUBLIC_CONTRACTS.md` "Nothing... is classified STABLE" and item 5 of the RC1 task), not something RC1 fixes — listed here only so it isn't silently forgotten before a future "expose Stitchfy as an importable library" phase.
 
+- **Architecture Quality limits inherited from the discovery model (v2.3.0).** (a) `RequirementItem.type` is assigned by keyword classification, so type-dependent rules (Q-AC-004, Q-SG-001) can only raise `needs-human-review` warnings. (b) The requirement extractor never populates `acceptanceCriteria`, so Q-TR-002 is `unknown` on generated blueprints. (c) The blueprint does not serialize goals, outcomes, pain points, data entities or AI-agent / deployment / modernization needs, so references to them are *unverifiable*. (d) v1 information gaps have no resolution status. (e) Codebase-analysis evidence is not consumed by any quality rule. (f) Q-SG-002's "protection states no controls" check covers data contracts only. Each is documented in `docs/reference/QUALITY_RULES.md` / `docs/releases/2.3.0.md`; fixing (a)–(d) belongs to a future Discovery pass, not the quality engine.
+
 ## Explicitly NOT technical debt (deferred product scope — see ADR-001/ADR-003)
 
 - No live `IntegrationProvider`/`CloudProvider` implementation exists.

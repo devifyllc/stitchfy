@@ -45,6 +45,18 @@ npm run solution -- \
 
 **Expected output:** the same four output dirs, plus `output/reference/legacy-java-modernization/analysis/codebase/` (repository evidence) and `output/reference/legacy-java-modernization/artifacts/modernization/exporters/legacy-java-maven/generic-java-replatform/` (the migration recipe and change proposals).
 
+## Architecture quality results (v2.3.0)
+
+Each run also writes `reports/architecture-quality.json` / `.md` and an Architecture Quality tab in `solution-report.html`. Results under `quality-policy.v1` (these are real weaknesses of the example specifications; the inputs are deliberately **not** edited to raise a score):
+
+| Scenario | Score | Evidence coverage | Gate |
+|---|---:|---:|---|
+| `appointment-automation-ai.md` | 62.5 | 95.83 % | `needs-review` |
+| `order-platform.md` | 72.5 | 94.79 % | `needs-review` |
+| `legacy-java-modernization.md` | 86.81 | 100 % | `needs-review` |
+
+Re-assess any of them without re-running the pipeline: `npm run quality:assess -- --blueprint output/reference/order-platform/blueprints/solution-blueprint.v1.json`. Compare results only when the policy version, all rule versions and the applicable rules match (see `docs/reference/QUALITY_SCORING.md`).
+
 ## Running all three at once
 
 ```bash

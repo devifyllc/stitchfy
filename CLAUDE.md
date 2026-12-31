@@ -15,7 +15,18 @@ npm run validate                              # Validate input file and last gen
 npm run typecheck                             # TypeScript check without emitting
 ```
 
-There is no test suite. `npm run typecheck` is the primary correctness gate before submitting changes.
+Solution-engineering pipeline (the framework's main flow since v2.2):
+
+```bash
+npm run solution -- --input examples/reference/order-platform.md --output output/reference/order-platform
+npm run quality:assess -- --blueprint output/blueprints/solution-blueprint.v1.json [--output dir] [--strict]   # v2.3.0; exit 0 / 1 / 2
+npm run reference:validate                    # the three canonical scenarios + invariants
+npm run test                                  # full deterministic node:test suite
+npm run test:contracts                        # contract tests (blueprint v1, CLI, versions, quality)
+npm run release:validate                      # release gates (read-only git topology check; never merges/tags)
+```
+
+`npm run typecheck` and `npm run test` are the correctness gates before submitting changes. (Earlier revisions of this file said there was no test suite; that is no longer true.)
 
 `build:site:stitch` requires `STITCH_API_KEY` in `.env`. Optional: `STITCH_MODEL` (`GEMINI_3_8_FLASH` default, or `GEMINI_3_5_FLASH_LITE`).
 
